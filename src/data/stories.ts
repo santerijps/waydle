@@ -38,7 +38,7 @@ export const STORIES: Story[] = [
       "Two brothers.",
       "Two offerings, one accepted.",
       "A field.",
-      "Am I my brother's keeper?",
+      "Am I my brother’s keeper?",
     ],
   },
   {
@@ -59,7 +59,7 @@ export const STORIES: Story[] = [
     ref: "Genesis 11",
     clues: [
       "Everyone speaks one language.",
-      "Bricks and slime for mortar.",
+      "Bricks, with tar for mortar.",
       "A tower meant to reach heaven.",
       "Languages are confounded.",
     ],
@@ -107,7 +107,7 @@ export const STORIES: Story[] = [
       "A shepherd on Mount Horeb.",
       "Take off your shoes.",
       "It burns but is not consumed.",
-      "I AM THAT I AM.",
+      "I AM WHO I AM.",
     ],
   },
   {
@@ -140,8 +140,8 @@ export const STORIES: Story[] = [
     clues: [
       "Thunder and smoke on a mountain.",
       "The people keep their distance.",
-      "Tables of stone.",
-      "Thou shalt have no other gods before me.",
+      "Tablets of stone.",
+      "You shall have no other gods before me.",
     ],
   },
   {
@@ -172,7 +172,7 @@ export const STORIES: Story[] = [
     name: "Gideon's fleece",
     ref: "Judges 6",
     clues: [
-      "A man threshing wheat in a winepress.",
+      "A man beating out wheat in a wine press.",
       "He asks for a sign.",
       "Then he asks for another one.",
       "Wet wool on dry ground.",
@@ -265,7 +265,7 @@ export const STORIES: Story[] = [
       "A decree from Caesar Augustus.",
       "No room at the inn.",
       "Shepherds keeping watch by night.",
-      "Wrapped in swaddling clothes, lying in a manger.",
+      "Wrapped in bands of cloth, lying in a feeding trough.",
     ],
   },
   {
@@ -274,7 +274,7 @@ export const STORIES: Story[] = [
     ref: "Matthew 3",
     clues: [
       "A river.",
-      "I have need to be baptized of thee.",
+      "I need to be baptized by you.",
       "The heavens open.",
       "A dove, and a voice.",
     ],
@@ -287,8 +287,8 @@ export const STORIES: Story[] = [
     clues: [
       "A wedding.",
       "Something runs out.",
-      "Six stone waterpots.",
-      "The best is kept until now.",
+      "Six water pots of stone.",
+      "You have kept the good wine until now!",
     ],
   },
   {
@@ -298,8 +298,8 @@ export const STORIES: Story[] = [
     ref: "John 6",
     clues: [
       "A great crowd far from town.",
-      "Two hundred pennyworth would not be enough.",
-      "A lad's lunch.",
+      "Two hundred denarii worth of bread is not enough.",
+      "A boy with five barley loaves and two fish.",
       "Twelve baskets of leftovers.",
     ],
   },
@@ -311,7 +311,7 @@ export const STORIES: Story[] = [
     clues: [
       "A boat at night.",
       "Wind and waves.",
-      "They think it is a spirit.",
+      "It’s a ghost!",
       "One disciple steps out, then sinks.",
     ],
   },
@@ -320,10 +320,10 @@ export const STORIES: Story[] = [
     name: "The good Samaritan",
     ref: "Luke 10",
     clues: [
-      "Who is my neighbour?",
+      "Who is my neighbor?",
       "The road from Jerusalem to Jericho.",
       "A priest passes by on the other side.",
-      "Oil, wine and two pence.",
+      "Oil, wine and two denarii.",
     ],
   },
   {
@@ -333,8 +333,8 @@ export const STORIES: Story[] = [
     clues: [
       "Two sons.",
       "An inheritance spent in a far country.",
-      "Feeding swine.",
-      "A robe, a ring and a fatted calf.",
+      "Feeding pigs.",
+      "A robe, a ring and the fattened calf.",
     ],
   },
   {
@@ -342,10 +342,10 @@ export const STORIES: Story[] = [
     name: "The raising of Lazarus",
     ref: "John 11",
     clues: [
-      "A message: he whom thou lovest is sick.",
+      "A message: he for whom you have great affection is sick.",
       "Four days too late.",
       "Jesus wept.",
-      "Come forth.",
+      "Come out!",
     ],
   },
   {
@@ -355,7 +355,7 @@ export const STORIES: Story[] = [
     clues: [
       "An upper room.",
       "The Passover.",
-      "One of you shall betray me.",
+      "One of you will betray me.",
       "Bread and a cup.",
     ],
   },
@@ -368,7 +368,7 @@ export const STORIES: Story[] = [
       "Early on the first day of the week.",
       "A great earthquake.",
       "The stone is rolled back.",
-      "He is not here: for he is risen.",
+      "He is not here, for he has risen.",
     ],
   },
   {
@@ -377,8 +377,8 @@ export const STORIES: Story[] = [
     ref: "Acts 2",
     clues: [
       "All together in one place.",
-      "A sound like a rushing mighty wind.",
-      "Cloven tongues like as of fire.",
+      "A sound like the rushing of a mighty wind.",
+      "Tongues like fire.",
       "Each hears in his own language.",
     ],
   },
@@ -390,7 +390,7 @@ export const STORIES: Story[] = [
     clues: [
       "Letters authorising arrests.",
       "A light from heaven at noon.",
-      "Why persecutest thou me?",
+      "Why do you persecute me?",
       "Three days without sight.",
     ],
   },

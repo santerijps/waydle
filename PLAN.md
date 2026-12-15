@@ -81,7 +81,7 @@ The code is simple. The real work is a clean, checked dataset.
 
 Notes:
 
-- Use a public-domain translation for quoted text (e.g. KJV, WEB) to avoid licensing problems.
+- Quoted text uses the World English Bible (WEB), which is public domain. `test/fixtures/web.json` holds the WEB text of every referenced verse (from bible-api.com), and a test checks each quote is an exact excerpt.
 - Write down any judgement calls, such as disputed locations, "era" boundaries and a character's roles, so the data stays consistent.
 - Check every entry against a scripture reference.
 
@@ -130,6 +130,5 @@ Bun's bundler compiles JSX/TSX natively, so JSX frameworks need no extra setup.
 
 - Name and branding.
 - Should apocryphal / deuterocanonical characters be included?
-- Which Bible translation to use for quotes?
 - Daily reset in UTC or local time?
 - Add an endless / practice mode alongside the daily puzzles?

@@ -15,6 +15,38 @@ function unique<T>(items: T[]): boolean {
   return new Set(items).size === items.length;
 }
 
+/**
+ * World English Bible text for every referenced verse, fetched from
+ * bible-api.com. Quotes and verses must be excerpts of it, so the game never
+ * shows wording the WEB doesn't have.
+ */
+const WEB: Record<string, string> = await Bun.file(
+  `${import.meta.dir}/fixtures/web.json`,
+).json();
+
+function expectWebExcerpt(book: string, ref: string, text: string) {
+  const key = `${book} ${ref.replace("–", "-")}`;
+  const source = WEB[key];
+  expect({ key, found: source !== undefined }).toEqual({ key, found: true });
+  expect({
+    key,
+    excerpt: normalize(source ?? "").includes(normalize(text)),
+  }).toEqual({
+    key,
+    excerpt: true,
+  });
+}
+
+describe("World English Bible text", () => {
+  test("every quote is an excerpt of its verse", () => {
+    for (const q of QUOTES) expectWebExcerpt(q.book, q.ref, q.text);
+  });
+
+  test("every Book-mode verse is an excerpt of its verse", () => {
+    for (const v of VERSES) expectWebExcerpt(v.book, v.ref, v.text);
+  });
+});
+
 describe("quotes", () => {
   test("every speaker is a known character", () => {
     for (const q of QUOTES) expect(characterIds).toContain(q.speaker);

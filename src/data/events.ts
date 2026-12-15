@@ -146,7 +146,7 @@ export const EVENTS: MapEvent[] = [
   },
   {
     id: "zacchaeus",
-    title: "Zacchaeus climbs a sycomore tree",
+    title: "Zacchaeus climbs a sycamore tree",
     ref: "Luke 19",
     place: "Jericho",
     lat: 31.857,
@@ -180,7 +180,7 @@ export const EVENTS: MapEvent[] = [
   // Acts
   {
     id: "pentecost",
-    title: "The Holy Ghost comes at Pentecost",
+    title: "The Holy Spirit comes at Pentecost",
     ref: "Acts 2",
     place: "Jerusalem",
     lat: 31.778,
@@ -222,7 +222,7 @@ export const EVENTS: MapEvent[] = [
     id: "shipwreck",
     title: "Paul survives a shipwreck and a viper bite",
     ref: "Acts 27–28",
-    place: "Malta (Melita)",
+    place: "Malta",
     lat: 35.95,
     lng: 14.4,
   },

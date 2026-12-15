@@ -9,7 +9,7 @@ A daily Bible guessing game with six modes (see [PLAN.md](PLAN.md)):
 - **Story**: guess the story; each wrong guess reveals a clearer clue
 - **Book**: guess which book a verse is from
 
-Built with [Bun](https://bun.com) 1.4.5, Preact and Leaflet. Scripture text is KJV (public domain).
+Built with [Bun](https://bun.com) 1.4.5, Preact and Leaflet. Scripture text is the World English Bible (public domain). It uses "Yahweh" where many translations have "the LORD".
 Map tiles are Esri World Terrain Base (no place labels, so the map gives nothing away).
 
 ## Commands
