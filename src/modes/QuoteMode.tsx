@@ -1,3 +1,4 @@
+import { ABOUT_QUOTES, quoteKey } from "../data/about/quotes";
 import { CHARACTERS } from "../data/characters";
 import { QUOTES } from "../data/quotes";
 import { GuessMode } from "../game/GuessMode";
@@ -16,6 +17,7 @@ export function QuoteMode() {
       puzzles={QUOTES}
       options={CHARACTERS}
       answerOf={(q) => q.speaker}
+      about={(q) => ABOUT_QUOTES[quoteKey(q)]!}
       placeholder="Who said it?"
       reveal={(q) => `${q.book} ${q.ref}`}
       clue={(q, wrong, done) => (

@@ -19,10 +19,16 @@ export interface DailyGame {
   index: number;
   guesses: string[];
   won: boolean;
+  /** Out of guesses, or gave up. */
   lost: boolean;
+  gaveUp: boolean;
   done: boolean;
+  /** Whether the player may give up now. */
+  canGiveUp: boolean;
   /** Record a guess. `value` is what gets stored (an id, or coordinates). */
   guess(value: string, correct: boolean): void;
+  /** End the game as a loss and show the answer. */
+  giveUp(): void;
 }
 
 /**
@@ -33,8 +39,10 @@ export function useDailyGame(opts: {
   mode: Mode;
   seed: number;
   maxGuesses?: number;
+  /** Guesses needed before the player may give up. */
+  giveUpAfter: number;
 }): DailyGame {
-  const { mode, seed, maxGuesses = Infinity } = opts;
+  const { mode, seed, maxGuesses = Infinity, giveUpAfter } = opts;
   const stateKey = storageKey(mode, "day");
   const statsKey = storageKey(mode, "stats");
   const today = useMemo(() => dayNumber(new Date()), []);
@@ -52,7 +60,8 @@ export function useDailyGame(opts: {
   });
   useEffect(() => save(localStorage, stateKey, state), [stateKey, state]);
 
-  const lost = !state.won && state.guesses.length >= maxGuesses;
+  const gaveUp = !state.won && state.gaveUp === true;
+  const lost = gaveUp || (!state.won && state.guesses.length >= maxGuesses);
   const done = state.won || lost;
 
   function guess(value: string, correct: boolean) {
@@ -66,13 +75,23 @@ export function useDailyGame(opts: {
       save(localStorage, statsKey, recordLoss(stats, today));
   }
 
+  function giveUp() {
+    if (done || state.guesses.length < giveUpAfter) return;
+    setState({ ...state, gaveUp: true });
+    const stats = load(localStorage, statsKey, EMPTY_STATS);
+    save(localStorage, statsKey, recordLoss(stats, today));
+  }
+
   return {
     today,
     index,
     guesses: state.guesses,
     won: state.won,
     lost,
+    gaveUp,
     done,
+    canGiveUp: !done && state.guesses.length >= giveUpAfter,
     guess,
+    giveUp,
   };
 }

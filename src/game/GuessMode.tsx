@@ -3,9 +3,13 @@ import { useMemo } from "preact/hooks";
 import type { Cell, Column, Status } from "../lib/compare";
 import type { Named } from "../lib/search";
 import { Board } from "./Board";
+import { GiveUp } from "./GiveUp";
 import { GuessInput } from "./GuessInput";
 import { ResultLine } from "./ResultLine";
 import { useDailyGame, type Mode } from "./useDailyGame";
+
+/** Guesses before "Give up" appears. By then every clue is showing. */
+export const GIVE_UP_AFTER = 5;
 
 /**
  * A daily "guess the name" game: every mode except Map is one of these.
@@ -26,6 +30,8 @@ export function GuessMode<P, O extends Named>(props: {
   clue?: (puzzle: P, wrong: number, done: boolean) => ComponentChildren;
   /** Shown once the game is over, e.g. a scripture reference. */
   reveal?: (puzzle: P) => string;
+  /** A short note about the answer, shown once the game is over. */
+  about: (puzzle: P) => string;
   columns?: readonly Column[];
   feedback?: (guess: O, answer: O) => Cell[];
 }) {
@@ -34,6 +40,7 @@ export function GuessMode<P, O extends Named>(props: {
   const game = useDailyGame({
     mode: props.mode,
     seed: props.seed,
+    giveUpAfter: GIVE_UP_AFTER,
   });
   const puzzle = puzzles[game.index]!;
   const answer = byId.get(answerOf(puzzle))!;
@@ -51,6 +58,7 @@ export function GuessMode<P, O extends Named>(props: {
     }));
 
   const count = game.guesses.length;
+  const plural = count === 1 ? "guess" : "guesses";
 
   return (
     <section class="game">
@@ -60,19 +68,24 @@ export function GuessMode<P, O extends Named>(props: {
       )}
 
       {game.done ? (
-        <ResultLine>
+        <ResultLine about={props.about(puzzle)}>
           <strong>{answer.name}</strong>
           {props.reveal && <> · {props.reveal(puzzle)}</>}
           <br />
-          Solved in {count} {count === 1 ? "guess" : "guesses"}.
+          {game.won
+            ? `Solved in ${count} ${plural}.`
+            : `You gave up after ${count} ${plural}.`}
         </ResultLine>
       ) : (
-        <GuessInput
-          options={options}
-          exclude={guessed}
-          placeholder={props.placeholder}
-          onPick={(o) => game.guess(o.id, o.id === answer.id)}
-        />
+        <>
+          <GuessInput
+            options={options}
+            exclude={guessed}
+            placeholder={props.placeholder}
+            onPick={(o) => game.guess(o.id, o.id === answer.id)}
+          />
+          {game.canGiveUp && <GiveUp onGiveUp={game.giveUp} />}
+        </>
       )}
 
       <Board columns={columns} rows={[...rows].reverse()} />

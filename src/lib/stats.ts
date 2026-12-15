@@ -17,6 +17,8 @@ export interface DayState {
   puzzle?: number;
   guesses: string[];
   won: boolean;
+  /** The player gave up and the answer was shown. Counts as a loss. */
+  gaveUp?: boolean;
 }
 
 export const EMPTY_STATS: Stats = {
@@ -57,7 +59,7 @@ export function recordWin(
   };
 }
 
-/** Record a loss on `day` (only modes with a guess limit can be lost). */
+/** Record a loss on `day`: out of guesses, or gave up. */
 export function recordLoss(stats: Stats, day: number): Stats {
   if (alreadyRecorded(stats, day)) return stats;
   return {

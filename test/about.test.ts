@@ -1,0 +1,57 @@
+import { describe, expect, test } from "bun:test";
+import { ABOUT_BOOKS } from "../src/data/about/books";
+import { ABOUT_CHARACTERS } from "../src/data/about/characters";
+import { ABOUT_EVENTS } from "../src/data/about/events";
+import { ABOUT_QUOTES, quoteKey } from "../src/data/about/quotes";
+import { ABOUT_STORIES } from "../src/data/about/stories";
+import { BOOKS } from "../src/data/books";
+import { CHARACTERS } from "../src/data/characters";
+import { EVENTS } from "../src/data/events";
+import { QUOTES } from "../src/data/quotes";
+import { STORIES } from "../src/data/stories";
+
+/** Keys must match the answers exactly: none missing, none left over. */
+function expectCovers(about: Record<string, string>, keys: string[]) {
+  expect(Object.keys(about).sort()).toEqual([...new Set(keys)].sort());
+  for (const key of keys) {
+    const text = about[key] ?? "";
+    // A sentence or three: long enough to say something, short enough to read at a glance.
+    expect({ key, ok: text.length >= 60 && text.length <= 320 }).toEqual({
+      key,
+      ok: true,
+    });
+    expect({ key, ends: /[.!?”]$/.test(text) }).toEqual({ key, ends: true });
+  }
+}
+
+describe("about notes", () => {
+  test("every character has one", () => {
+    expectCovers(
+      ABOUT_CHARACTERS,
+      CHARACTERS.map((c) => c.id),
+    );
+  });
+
+  test("every quote has one", () => {
+    expect(new Set(QUOTES.map(quoteKey)).size).toBe(QUOTES.length);
+    expectCovers(ABOUT_QUOTES, QUOTES.map(quoteKey));
+  });
+
+  test("every map event has one", () => {
+    expectCovers(
+      ABOUT_EVENTS,
+      EVENTS.map((e) => e.id),
+    );
+  });
+
+  test("every story has one", () => {
+    expectCovers(
+      ABOUT_STORIES,
+      STORIES.map((s) => s.id),
+    );
+  });
+
+  test("every book has one", () => {
+    expectCovers(ABOUT_BOOKS, [...BOOKS]);
+  });
+});

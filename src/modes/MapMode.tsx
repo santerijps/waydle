@@ -3,6 +3,8 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { EVENTS } from "../data/events";
 import { PLACES } from "../data/places";
+import { ABOUT_EVENTS } from "../data/about/events";
+import { GiveUp } from "../game/GiveUp";
 import { ResultLine } from "../game/ResultLine";
 import { useDailyGame } from "../game/useDailyGame";
 import {
@@ -16,6 +18,8 @@ import {
 } from "../lib/geo";
 
 const MAX_GUESSES = 5;
+/** Guesses before "Give up" appears. */
+const GIVE_UP_AFTER = 3;
 /** A click this close (in screen pixels) to a place dot snaps onto it. */
 const SNAP_PX = 10;
 /** Same colours as the tiles in styles.css. */
@@ -31,6 +35,7 @@ export function MapMode() {
     mode: "map",
     seed: 0x3a9,
     maxGuesses: MAX_GUESSES,
+    giveUpAfter: GIVE_UP_AFTER,
   });
   const event = EVENTS[game.index]!;
   const [pending, setPending] = useState<LatLng | null>(null);
@@ -168,28 +173,33 @@ export function MapMode() {
       <div ref={mapDiv} class="map" aria-label="Map. Tap to place a pin." />
 
       {game.done ? (
-        <ResultLine>
+        <ResultLine about={ABOUT_EVENTS[event.id]}>
           <strong>{event.place}</strong> · {event.ref}
           <br />
           {game.won
             ? `Found in ${count} ${count === 1 ? "guess" : "guesses"}.`
-            : "Not found this time."}
+            : game.gaveUp
+              ? `You gave up after ${count} ${count === 1 ? "guess" : "guesses"}.`
+              : "Not found this time."}
         </ResultLine>
       ) : (
-        <div class="map-actions">
-          <p class="hint">
-            Guess {count + 1} of {MAX_GUESSES}. Tap the map to place a pin, or
-            move it with the arrow keys and press Enter.
-          </p>
-          <button
-            type="button"
-            class="primary"
-            disabled={!pending}
-            onClick={submit}
-          >
-            Guess
-          </button>
-        </div>
+        <>
+          <div class="map-actions">
+            <p class="hint">
+              Guess {count + 1} of {MAX_GUESSES}. Tap the map to place a pin, or
+              move it with the arrow keys and press Enter.
+            </p>
+            <button
+              type="button"
+              class="primary"
+              disabled={!pending}
+              onClick={submit}
+            >
+              Guess
+            </button>
+          </div>
+          {game.canGiveUp && <GiveUp onGiveUp={game.giveUp} />}
+        </>
       )}
 
       {guesses.length > 0 && (

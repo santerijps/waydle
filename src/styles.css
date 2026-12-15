@@ -280,6 +280,41 @@ button:active:not(:disabled) {
   font: 600 22px var(--serif);
 }
 
+.result .about {
+  margin-top: 12px;
+  font: 500 18px/1.5 var(--serif);
+  color: var(--ink);
+}
+
+/* Give up: quiet text buttons, so they don't compete with Guess. */
+
+.give-up {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  margin-top: -12px;
+  font-size: 13px;
+  color: var(--muted);
+  animation: fade-up 0.4s var(--ease) both;
+}
+
+button.link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: var(--field);
+  text-underline-offset: 3px;
+}
+
+button.link:hover {
+  text-decoration-color: var(--ink);
+}
+
 /* Result tiles */
 
 .scroller {

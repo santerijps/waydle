@@ -1,3 +1,4 @@
+import { ABOUT_BOOKS } from "../data/about/books";
 import { BOOK_OPTIONS } from "../data/books";
 import { VERSES } from "../data/verses";
 import { GuessMode } from "../game/GuessMode";
@@ -13,6 +14,7 @@ export function BookMode() {
       puzzles={VERSES}
       options={BOOK_OPTIONS}
       answerOf={(v) => v.book}
+      about={(v) => ABOUT_BOOKS[v.book]}
       placeholder="Guess the book"
       reveal={(v) => `${v.book} ${v.ref}`}
       clue={(v) => <blockquote>{v.text}</blockquote>}

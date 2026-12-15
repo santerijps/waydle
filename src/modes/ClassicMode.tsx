@@ -1,3 +1,4 @@
+import { ABOUT_CHARACTERS } from "../data/about/characters";
 import { CHARACTERS } from "../data/characters";
 import { GuessMode } from "../game/GuessMode";
 import { ATTRIBUTES, compare } from "../lib/compare";
@@ -12,6 +13,7 @@ export function ClassicMode() {
       puzzles={CHARACTERS}
       options={CHARACTERS}
       answerOf={(c) => c.id}
+      about={(c) => ABOUT_CHARACTERS[c.id]!}
       placeholder="Guess a Bible character"
       columns={ATTRIBUTES}
       feedback={compare}

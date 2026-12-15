@@ -1,3 +1,4 @@
+import { ABOUT_STORIES } from "../data/about/stories";
 import { STORIES } from "../data/stories";
 import { GuessMode } from "../game/GuessMode";
 
@@ -11,6 +12,7 @@ export function StoryMode() {
       puzzles={STORIES}
       options={STORIES}
       answerOf={(s) => s.id}
+      about={(s) => ABOUT_STORIES[s.id]!}
       placeholder="Guess the story"
       reveal={(s) => s.ref}
       clue={(s, wrong, done) => (
