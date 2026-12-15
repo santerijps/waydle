@@ -1,0 +1,397 @@
+import type { Named } from "../lib/search";
+
+/** A Bible story. Clues go from vague to specific and are revealed one at a time. */
+export interface Story extends Named {
+  ref: string;
+  clues: string[];
+}
+
+export const STORIES: Story[] = [
+  {
+    id: "creation",
+    name: "Creation",
+    ref: "Genesis 1–2",
+    clues: [
+      "It happens in a week.",
+      "Light comes first.",
+      "Everything is called good.",
+      "On the seventh day, rest.",
+    ],
+  },
+  {
+    id: "the-fall",
+    name: "The Fall",
+    aliases: ["Adam and Eve"],
+    ref: "Genesis 3",
+    clues: [
+      "A garden.",
+      "One rule.",
+      "A crafty creature asks a question.",
+      "Fig leaves are sewn together.",
+    ],
+  },
+  {
+    id: "cain-and-abel",
+    name: "Cain and Abel",
+    ref: "Genesis 4",
+    clues: [
+      "Two brothers.",
+      "Two offerings, one accepted.",
+      "A field.",
+      "Am I my brother's keeper?",
+    ],
+  },
+  {
+    id: "noahs-ark",
+    name: "Noah's Ark",
+    aliases: ["The Flood"],
+    ref: "Genesis 6–9",
+    clues: [
+      "A building project made of gopher wood.",
+      "Animals arrive in pairs.",
+      "It rains for forty days.",
+      "A dove returns with an olive leaf.",
+    ],
+  },
+  {
+    id: "tower-of-babel",
+    name: "Tower of Babel",
+    ref: "Genesis 11",
+    clues: [
+      "Everyone speaks one language.",
+      "Bricks and slime for mortar.",
+      "A tower meant to reach heaven.",
+      "Languages are confounded.",
+    ],
+  },
+  {
+    id: "binding-of-isaac",
+    name: "The binding of Isaac",
+    aliases: ["Abraham and Isaac"],
+    ref: "Genesis 22",
+    clues: [
+      "A test.",
+      "A three-day journey to a mountain.",
+      "Wood, fire and a knife, but no lamb.",
+      "A ram caught in a thicket.",
+    ],
+  },
+  {
+    id: "jacobs-ladder",
+    name: "Jacob's ladder",
+    ref: "Genesis 28",
+    clues: [
+      "A man on the run sleeps outdoors.",
+      "A stone for a pillow.",
+      "Angels going up and down.",
+      "He names the place Bethel.",
+    ],
+  },
+  {
+    id: "joseph-sold-into-slavery",
+    name: "Joseph sold into slavery",
+    aliases: ["Joseph's coat"],
+    ref: "Genesis 37",
+    clues: [
+      "Jealous brothers.",
+      "Dreams of sheaves and stars.",
+      "An empty pit.",
+      "A coat dipped in goat's blood.",
+    ],
+  },
+  {
+    id: "burning-bush",
+    name: "The burning bush",
+    ref: "Exodus 3",
+    clues: [
+      "A shepherd on Mount Horeb.",
+      "Take off your shoes.",
+      "It burns but is not consumed.",
+      "I AM THAT I AM.",
+    ],
+  },
+  {
+    id: "ten-plagues",
+    name: "The ten plagues",
+    ref: "Exodus 7–12",
+    clues: [
+      "A king who will not listen.",
+      "Frogs, lice and flies.",
+      "Darkness for three days.",
+      "Blood on the doorposts.",
+    ],
+  },
+  {
+    id: "crossing-the-red-sea",
+    name: "Crossing the Red Sea",
+    aliases: ["Parting of the Red Sea"],
+    ref: "Exodus 14",
+    clues: [
+      "An army in pursuit.",
+      "A strong east wind all night.",
+      "Walls of water on both sides.",
+      "Chariots are swept away.",
+    ],
+  },
+  {
+    id: "ten-commandments",
+    name: "The Ten Commandments",
+    ref: "Exodus 19–20; 24",
+    clues: [
+      "Thunder and smoke on a mountain.",
+      "The people keep their distance.",
+      "Tables of stone.",
+      "Thou shalt have no other gods before me.",
+    ],
+  },
+  {
+    id: "golden-calf",
+    name: "The golden calf",
+    ref: "Exodus 32",
+    clues: [
+      "A leader is gone too long.",
+      "Earrings are collected.",
+      "A feast and dancing.",
+      "Stone tablets are broken.",
+    ],
+  },
+  {
+    id: "battle-of-jericho",
+    name: "The battle of Jericho",
+    aliases: ["Walls of Jericho"],
+    ref: "Joshua 6",
+    clues: [
+      "A city shut up tight.",
+      "A march once a day for six days.",
+      "Seven priests with trumpets.",
+      "A shout, and the walls fall flat.",
+    ],
+  },
+  {
+    id: "gideons-fleece",
+    name: "Gideon's fleece",
+    ref: "Judges 6",
+    clues: [
+      "A man threshing wheat in a winepress.",
+      "He asks for a sign.",
+      "Then he asks for another one.",
+      "Wet wool on dry ground.",
+    ],
+  },
+  {
+    id: "samson-and-delilah",
+    name: "Samson and Delilah",
+    ref: "Judges 16",
+    clues: [
+      "Eleven hundred pieces of silver each.",
+      "New ropes do not hold.",
+      "A secret is told.",
+      "A haircut.",
+    ],
+  },
+  {
+    id: "david-and-goliath",
+    name: "David and Goliath",
+    ref: "1 Samuel 17",
+    clues: [
+      "Two armies on two hills.",
+      "A challenge for forty days.",
+      "Armour that does not fit.",
+      "Five smooth stones.",
+    ],
+  },
+  {
+    id: "judgment-of-solomon",
+    name: "The judgment of Solomon",
+    ref: "1 Kings 3",
+    clues: [
+      "Two women, one house.",
+      "One child.",
+      "Bring me a sword.",
+      "The real mother gives up her claim.",
+    ],
+  },
+  {
+    id: "elijah-on-mount-carmel",
+    name: "Elijah on Mount Carmel",
+    ref: "1 Kings 18",
+    clues: [
+      "A contest on a mountain.",
+      "Four hundred and fifty against one.",
+      "Water poured on the altar, three times.",
+      "Fire falls from heaven.",
+    ],
+  },
+  {
+    id: "fiery-furnace",
+    name: "The fiery furnace",
+    ref: "Daniel 3",
+    clues: [
+      "A golden image.",
+      "Music is the signal to bow.",
+      "Three men refuse.",
+      "A fourth figure walks with them.",
+    ],
+  },
+  {
+    id: "daniel-in-the-lions-den",
+    name: "Daniel in the lions' den",
+    ref: "Daniel 6",
+    clues: [
+      "Jealous officials.",
+      "A law that cannot be changed.",
+      "Praying by an open window.",
+      "Mouths shut by an angel.",
+    ],
+  },
+  {
+    id: "jonah-and-the-fish",
+    name: "Jonah and the fish",
+    aliases: ["Jonah and the whale"],
+    ref: "Jonah 1–2",
+    clues: [
+      "A ship to Tarshish.",
+      "A storm and the casting of lots.",
+      "Thrown overboard.",
+      "Three days and three nights inside.",
+    ],
+  },
+  {
+    id: "birth-of-jesus",
+    name: "The birth of Jesus",
+    aliases: ["The nativity"],
+    ref: "Luke 2",
+    clues: [
+      "A decree from Caesar Augustus.",
+      "No room at the inn.",
+      "Shepherds keeping watch by night.",
+      "Wrapped in swaddling clothes, lying in a manger.",
+    ],
+  },
+  {
+    id: "baptism-of-jesus",
+    name: "The baptism of Jesus",
+    ref: "Matthew 3",
+    clues: [
+      "A river.",
+      "I have need to be baptized of thee.",
+      "The heavens open.",
+      "A dove, and a voice.",
+    ],
+  },
+  {
+    id: "water-into-wine",
+    name: "Water into wine",
+    aliases: ["Wedding at Cana"],
+    ref: "John 2",
+    clues: [
+      "A wedding.",
+      "Something runs out.",
+      "Six stone waterpots.",
+      "The best is kept until now.",
+    ],
+  },
+  {
+    id: "feeding-the-5000",
+    name: "Feeding the 5,000",
+    aliases: ["Feeding the five thousand", "Loaves and fishes"],
+    ref: "John 6",
+    clues: [
+      "A great crowd far from town.",
+      "Two hundred pennyworth would not be enough.",
+      "A lad's lunch.",
+      "Twelve baskets of leftovers.",
+    ],
+  },
+  {
+    id: "walking-on-water",
+    name: "Jesus walks on water",
+    aliases: ["Walking on water"],
+    ref: "Matthew 14",
+    clues: [
+      "A boat at night.",
+      "Wind and waves.",
+      "They think it is a spirit.",
+      "One disciple steps out, then sinks.",
+    ],
+  },
+  {
+    id: "good-samaritan",
+    name: "The good Samaritan",
+    ref: "Luke 10",
+    clues: [
+      "Who is my neighbour?",
+      "The road from Jerusalem to Jericho.",
+      "A priest passes by on the other side.",
+      "Oil, wine and two pence.",
+    ],
+  },
+  {
+    id: "prodigal-son",
+    name: "The prodigal son",
+    ref: "Luke 15",
+    clues: [
+      "Two sons.",
+      "An inheritance spent in a far country.",
+      "Feeding swine.",
+      "A robe, a ring and a fatted calf.",
+    ],
+  },
+  {
+    id: "raising-of-lazarus",
+    name: "The raising of Lazarus",
+    ref: "John 11",
+    clues: [
+      "A message: he whom thou lovest is sick.",
+      "Four days too late.",
+      "Jesus wept.",
+      "Come forth.",
+    ],
+  },
+  {
+    id: "last-supper",
+    name: "The Last Supper",
+    ref: "Matthew 26; Luke 22",
+    clues: [
+      "An upper room.",
+      "The Passover.",
+      "One of you shall betray me.",
+      "Bread and a cup.",
+    ],
+  },
+  {
+    id: "resurrection",
+    name: "The resurrection",
+    aliases: ["The empty tomb", "Easter"],
+    ref: "Matthew 28",
+    clues: [
+      "Early on the first day of the week.",
+      "A great earthquake.",
+      "The stone is rolled back.",
+      "He is not here: for he is risen.",
+    ],
+  },
+  {
+    id: "pentecost",
+    name: "Pentecost",
+    ref: "Acts 2",
+    clues: [
+      "All together in one place.",
+      "A sound like a rushing mighty wind.",
+      "Cloven tongues like as of fire.",
+      "Each hears in his own language.",
+    ],
+  },
+  {
+    id: "road-to-damascus",
+    name: "The road to Damascus",
+    aliases: ["Conversion of Paul", "Conversion of Saul"],
+    ref: "Acts 9; 22",
+    clues: [
+      "Letters authorising arrests.",
+      "A light from heaven at noon.",
+      "Why persecutest thou me?",
+      "Three days without sight.",
+    ],
+  },
+];

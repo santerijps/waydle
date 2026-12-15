@@ -1,12 +1,23 @@
-import { bookIndex } from "../data/books";
+import {
+  bookIndex,
+  sectionOf,
+  testamentOf,
+  type BookName,
+} from "../data/books";
 import { ERAS, type Character } from "../data/types";
 
 export type Status = "correct" | "partial" | "wrong";
 /** Where the answer lies relative to the guess. */
 export type Direction = "earlier" | "later";
 
+export interface Column {
+  key: string;
+  label: string;
+}
+
+/** One feedback cell in a guess row. */
 export interface Cell {
-  key: AttributeKey;
+  key: string;
   label: string;
   value: string;
   status: Status;
@@ -99,4 +110,40 @@ export function compare(guess: Character, answer: Character): Cell[] {
         };
     }
   });
+}
+
+export const BOOK_COLUMNS = [
+  { key: "testament", label: "Testament" },
+  { key: "section", label: "Section" },
+  { key: "order", label: "Order" },
+] as const;
+
+/** Compare a guessed book with the answer: testament, section, and canonical order. */
+export function compareBooks(
+  guess: { id: BookName },
+  answer: { id: BookName },
+): Cell[] {
+  const g = guess.id;
+  const a = answer.id;
+  const position = bookIndex(g) + 1;
+  return [
+    {
+      key: "testament",
+      label: "Testament",
+      value: testamentOf(g),
+      status: exact(testamentOf(g), testamentOf(a)),
+    },
+    {
+      key: "section",
+      label: "Section",
+      value: sectionOf(g),
+      status: exact(sectionOf(g), sectionOf(a)),
+    },
+    {
+      key: "order",
+      label: "Order",
+      value: `#${position}`,
+      ...ordered(bookIndex(g), bookIndex(a)),
+    },
+  ];
 }

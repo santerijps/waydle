@@ -1,9 +1,16 @@
 # Scripture Guess (working title)
 
-A daily Bible guessing game. See [PLAN.md](PLAN.md) for all planned modes.
-Classic mode is implemented: guess the Bible character from attribute clues.
+A daily Bible guessing game with six modes (see [PLAN.md](PLAN.md)):
 
-Built with [Bun](https://bun.com) 1.4.5 and Preact.
+- **Classic**: guess the character from attribute feedback
+- **Quote**: who said it? Wrong guesses reveal the book, then the reference
+- **Emoji**: guess the character; each wrong guess shows one more emoji
+- **Map**: click where the event happened (5 guesses, within 25 km counts)
+- **Story**: guess the story; each wrong guess reveals a clearer clue
+- **Book**: guess which book a verse is from
+
+Built with [Bun](https://bun.com) 1.4.5, Preact and Leaflet. Scripture text is KJV (public domain).
+Map tiles are Esri World Terrain Base (no place labels, so the map gives nothing away).
 
 ## Commands
 
@@ -19,9 +26,10 @@ bun run verify      # fmt --check, check and test together
 
 ## Layout
 
-- `src/data/`: characters, books of the Bible, attribute types
-- `src/lib/`: game logic (comparison, daily puzzle, search, stats, sharing). No UI code, all tested.
-- `src/modes/`: one component per game mode
+- `src/data/`: characters, quotes, emojis, stories, verses, map events, books of the Bible
+- `src/lib/`: game logic (comparison, daily puzzle, search, stats, sharing, geo). No UI code, all tested.
+- `src/game/`: shared UI: `GuessMode` (every mode but Map), `GuessInput`, `ResultLine`, `useDailyGame`
+- `src/modes/`: one small component per game mode
 - `test/`: `bun test` suites, including checks on the character data
 
 ## Adding characters

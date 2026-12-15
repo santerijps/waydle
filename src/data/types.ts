@@ -1,3 +1,4 @@
+import type { Named } from "../lib/search";
 import type { BookName } from "./books";
 
 export type Testament = "Old" | "New";
@@ -86,11 +87,7 @@ export type Place =
   | "Greece"
   | "Rome";
 
-export interface Character {
-  id: string;
-  name: string;
-  /** Other names a player might type. */
-  aliases?: string[];
+export interface Character extends Named {
   gender: Gender;
   testament: Testament;
   roles: Role[];

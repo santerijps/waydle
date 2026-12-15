@@ -1,0 +1,94 @@
+import { describe, expect, test } from "bun:test";
+import { BOOKS } from "../src/data/books";
+import { CHARACTERS } from "../src/data/characters";
+import { EMOJI_PUZZLES } from "../src/data/emojis";
+import { EVENTS } from "../src/data/events";
+import { QUOTES } from "../src/data/quotes";
+import { STORIES } from "../src/data/stories";
+import { VERSES } from "../src/data/verses";
+import { normalize } from "../src/lib/search";
+
+const characterIds = new Set(CHARACTERS.map((c) => c.id));
+const REF = /^\d+:\d+(–\d+)?$/;
+
+function unique<T>(items: T[]): boolean {
+  return new Set(items).size === items.length;
+}
+
+describe("quotes", () => {
+  test("every speaker is a known character", () => {
+    for (const q of QUOTES) expect(characterIds).toContain(q.speaker);
+  });
+
+  test("references are chapter:verse in a real book", () => {
+    for (const q of QUOTES) {
+      expect(BOOKS).toContain(q.book);
+      expect(q.ref).toMatch(REF);
+    }
+  });
+
+  test("no duplicate quotes", () => {
+    expect(unique(QUOTES.map((q) => q.text))).toBe(true);
+  });
+});
+
+describe("emoji puzzles", () => {
+  test("one per known character, at least three emojis each", () => {
+    const ids = EMOJI_PUZZLES.map((p) => p.character);
+    expect(unique(ids)).toBe(true);
+    for (const p of EMOJI_PUZZLES) {
+      expect(characterIds).toContain(p.character);
+      expect(p.emojis.length).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  test("no two puzzles start with the same first two emojis", () => {
+    const starts = EMOJI_PUZZLES.map((p) => p.emojis.slice(0, 2).join(""));
+    expect(unique(starts)).toBe(true);
+  });
+});
+
+describe("stories", () => {
+  test("ids, names and aliases are unique", () => {
+    expect(unique(STORIES.map((s) => s.id))).toBe(true);
+    const names = STORIES.flatMap((s) =>
+      [s.name, ...(s.aliases ?? [])].map(normalize),
+    );
+    expect(unique(names)).toBe(true);
+  });
+
+  test("each has at least three distinct clues and a reference", () => {
+    for (const s of STORIES) {
+      expect(s.clues.length).toBeGreaterThanOrEqual(3);
+      expect(unique(s.clues)).toBe(true);
+      expect(BOOKS.some((b) => s.ref.startsWith(b))).toBe(true);
+    }
+  });
+});
+
+describe("verses", () => {
+  test("real books, valid references, no duplicates", () => {
+    for (const v of VERSES) {
+      expect(BOOKS).toContain(v.book);
+      expect(v.ref).toMatch(REF);
+    }
+    expect(unique(VERSES.map((v) => `${v.book} ${v.ref}`))).toBe(true);
+  });
+});
+
+describe("map events", () => {
+  test("unique ids and references to real books", () => {
+    expect(unique(EVENTS.map((e) => e.id))).toBe(true);
+    for (const e of EVENTS)
+      expect(BOOKS.some((b) => e.ref.startsWith(b))).toBe(true);
+  });
+
+  test("coordinates fall in the Mediterranean and Near East", () => {
+    for (const e of EVENTS) {
+      expect(e.lat).toBeGreaterThan(29);
+      expect(e.lat).toBeLessThan(42);
+      expect(e.lng).toBeGreaterThan(12);
+      expect(e.lng).toBeLessThan(45);
+    }
+  });
+});

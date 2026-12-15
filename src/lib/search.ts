@@ -1,4 +1,10 @@
-import type { Character } from "../data/types";
+/** Anything the player can pick by name: a character, a story, a book. */
+export interface Named {
+  id: string;
+  name: string;
+  /** Other names a player might type. */
+  aliases?: readonly string[];
+}
 
 export function normalize(text: string): string {
   return text
@@ -10,41 +16,41 @@ export function normalize(text: string): string {
     .trim();
 }
 
-function names(c: Character): string[] {
-  return [c.name, ...(c.aliases ?? [])].map(normalize);
+function names(item: Named): string[] {
+  return [item.name, ...(item.aliases ?? [])].map(normalize);
 }
 
 /**
- * Characters whose name or alias has a word starting with the query,
- * excluding ids in `exclude`. Names that start with the query come first.
+ * Items whose name or alias has a word starting with the query, excluding
+ * ids in `exclude`. Names that start with the query come first.
  */
-export function searchCharacters(
-  all: readonly Character[],
+export function search<T extends Named>(
+  all: readonly T[],
   query: string,
   exclude: ReadonlySet<string> = new Set(),
   limit = 8,
-): Character[] {
+): T[] {
   const q = normalize(query);
   if (!q) return [];
-  const scored: { c: Character; score: number }[] = [];
-  for (const c of all) {
-    if (exclude.has(c.id)) continue;
-    const ns = names(c);
-    if (ns.some((n) => n.startsWith(q))) scored.push({ c, score: 0 });
+  const scored: { item: T; score: number }[] = [];
+  for (const item of all) {
+    if (exclude.has(item.id)) continue;
+    const ns = names(item);
+    if (ns.some((n) => n.startsWith(q))) scored.push({ item, score: 0 });
     else if (ns.some((n) => n.split(" ").some((w) => w.startsWith(q))))
-      scored.push({ c, score: 1 });
+      scored.push({ item, score: 1 });
   }
   return scored
-    .sort((a, b) => a.score - b.score || a.c.name.localeCompare(b.c.name))
+    .sort((a, b) => a.score - b.score || a.item.name.localeCompare(b.item.name))
     .slice(0, limit)
-    .map((s) => s.c);
+    .map((s) => s.item);
 }
 
 /** Exact match on name or alias, for submitting with Enter. */
-export function findByName(
-  all: readonly Character[],
+export function findByName<T extends Named>(
+  all: readonly T[],
   text: string,
-): Character | undefined {
+): T | undefined {
   const q = normalize(text);
-  return all.find((c) => names(c).includes(q));
+  return all.find((item) => names(item).includes(q));
 }

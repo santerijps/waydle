@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { CHARACTERS } from "../src/data/characters";
-import { findByName, normalize, searchCharacters } from "../src/lib/search";
+import { findByName, normalize, search } from "../src/lib/search";
 
 const ids = (q: string, exclude?: Set<string>) =>
-  searchCharacters(CHARACTERS, q, exclude).map((c) => c.id);
+  search(CHARACTERS, q, exclude).map((c) => c.id);
 
 describe("normalize", () => {
   test("lowercases and strips accents and punctuation", () => {
@@ -12,7 +12,7 @@ describe("normalize", () => {
   });
 });
 
-describe("searchCharacters", () => {
+describe("search", () => {
   test("empty query gives nothing", () => {
     expect(ids("")).toEqual([]);
     expect(ids("   ")).toEqual([]);
@@ -40,7 +40,7 @@ describe("searchCharacters", () => {
   });
 
   test("respects the limit", () => {
-    expect(searchCharacters(CHARACTERS, "a", new Set(), 3)).toHaveLength(3);
+    expect(search(CHARACTERS, "a", new Set(), 3)).toHaveLength(3);
   });
 });
 

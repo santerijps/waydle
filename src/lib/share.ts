@@ -1,15 +1,26 @@
-import type { Cell } from "./compare";
+import type { Status } from "./compare";
 
-const SQUARE = { correct: "🟩", partial: "🟨", wrong: "🟥" } as const;
+export const SQUARE: Record<Status, string> = {
+  correct: "🟩",
+  partial: "🟨",
+  wrong: "🟥",
+};
 
-/** Spoiler-free result: one row of squares per guess. */
-export function shareText(
-  appName: string,
-  puzzle: number,
-  rows: Cell[][],
-  won: boolean,
-): string {
-  const header = `${appName} Classic #${puzzle}: ${won ? rows.length : "X"} ${rows.length === 1 ? "guess" : "guesses"}`;
-  const grid = rows.map((cells) => cells.map((c) => SQUARE[c.status]).join(""));
-  return [header, ...grid].join("\n");
+/** Spoiler-free result: a header, then one line of squares per row. */
+export function shareText(opts: {
+  appName: string;
+  mode: string;
+  puzzle: number;
+  rows: Status[][];
+  won: boolean;
+  guessCount: number;
+}): string {
+  const { appName, mode, puzzle, rows, won, guessCount } = opts;
+  const score = won
+    ? `${guessCount} ${guessCount === 1 ? "guess" : "guesses"}`
+    : "not solved";
+  const header = `${appName} ${mode} #${puzzle}: ${score}`;
+  return [header, ...rows.map((r) => r.map((s) => SQUARE[s]).join(""))].join(
+    "\n",
+  );
 }

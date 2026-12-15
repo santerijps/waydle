@@ -1,0 +1,148 @@
+import * as L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { APP_NAME } from "../config";
+import { EVENTS } from "../data/events";
+import { ResultLine } from "../game/ResultLine";
+import { useDailyGame } from "../game/useDailyGame";
+import { puzzleNumber } from "../lib/daily";
+import {
+  arrow,
+  decodeLatLng,
+  distanceKm,
+  distanceStatus,
+  encodeLatLng,
+  type LatLng,
+} from "../lib/geo";
+import { shareText } from "../lib/share";
+
+const MAX_GUESSES = 5;
+const START = { center: [33.5, 30] as L.LatLngTuple, zoom: 5 };
+
+/** Click where the event happened. */
+export function MapMode() {
+  const game = useDailyGame({
+    mode: "map",
+    size: EVENTS.length,
+    seed: 0x3a9,
+    maxGuesses: MAX_GUESSES,
+  });
+  const event = EVENTS[game.index]!;
+  const [pending, setPending] = useState<LatLng | null>(null);
+  const mapDiv = useRef<HTMLDivElement>(null);
+  const map = useRef<L.Map | null>(null);
+  const layer = useRef<L.LayerGroup | null>(null);
+
+  const guesses = game.guesses
+    .map(decodeLatLng)
+    .filter((p): p is LatLng => p !== undefined)
+    .map((p) => ({ p, km: distanceKm(p, event) }));
+
+  // Create the map once.
+  useEffect(() => {
+    if (!mapDiv.current) return;
+    const m = L.map(mapDiv.current).setView(START.center, START.zoom);
+    // No place labels: modern town names would give answers away.
+    L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}",
+      {
+        maxZoom: 9,
+        attribution: "Tiles &copy; Esri, USGS, NOAA",
+      },
+    ).addTo(m);
+    layer.current = L.layerGroup().addTo(m);
+    map.current = m;
+    return () => m.remove();
+  }, []);
+
+  // Clicking places (or moves) the pending pin while the game is on.
+  useEffect(() => {
+    const m = map.current;
+    if (!m || game.done) return;
+    const onClick = (e: L.LeafletMouseEvent) =>
+      setPending({ lat: e.latlng.lat, lng: e.latlng.lng });
+    m.on("click", onClick);
+    return () => void m.off("click", onClick);
+  }, [game.done]);
+
+  // Redraw markers whenever guesses or the pending pin change.
+  useEffect(() => {
+    const g = layer.current;
+    if (!g) return;
+    g.clearLayers();
+    for (const { p, km } of guesses)
+      L.circleMarker([p.lat, p.lng], { radius: 6, color: "#a33" })
+        .bindTooltip(`${Math.round(km)} km`)
+        .addTo(g);
+    if (pending && !game.done)
+      L.circleMarker([pending.lat, pending.lng], { radius: 7 }).addTo(g);
+    if (game.done) {
+      L.circleMarker([event.lat, event.lng], { radius: 8, color: "#3a7d44" })
+        .bindTooltip(event.place, { permanent: true })
+        .addTo(g);
+      map.current?.setView([event.lat, event.lng], 7);
+    }
+  }, [game.guesses, pending, game.done, event]);
+
+  function submit() {
+    if (!pending) return;
+    game.guess(
+      encodeLatLng(pending),
+      distanceStatus(distanceKm(pending, event)) === "correct",
+    );
+    setPending(null);
+  }
+
+  function share(): string {
+    return shareText({
+      appName: APP_NAME,
+      mode: "Map",
+      puzzle: puzzleNumber(new Date()),
+      rows: [guesses.map((g) => distanceStatus(g.km))],
+      won: game.won,
+      guessCount: game.guesses.length,
+    });
+  }
+
+  return (
+    <section>
+      <p class="clue">
+        {event.title}.{" "}
+        {!game.done && `Guess ${game.guesses.length + 1} of ${MAX_GUESSES}.`}
+      </p>
+
+      {game.done ? (
+        <ResultLine
+          text={
+            game.won
+              ? `${event.place} (${event.ref}), ${game.guesses.length} ${
+                  game.guesses.length === 1 ? "guess" : "guesses"
+                }.`
+              : `It was ${event.place} (${event.ref}).`
+          }
+          shareText={share}
+        />
+      ) : (
+        <p>
+          <button type="button" disabled={!pending} onClick={submit}>
+            Guess
+          </button>
+        </p>
+      )}
+
+      <div ref={mapDiv} class="map" />
+
+      {guesses.length > 0 && (
+        <ol>
+          {guesses.map(({ p, km }, i) => (
+            <li key={i}>
+              {distanceStatus(km) === "correct"
+                ? "Correct"
+                : `${Math.round(km)} km ${arrow(p, event)}`}
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}

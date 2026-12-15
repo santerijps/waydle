@@ -5,6 +5,8 @@ export interface Stats {
   maxStreak: number;
   /** Day number of the last win, used to keep or reset the streak. */
   lastWinDay: number | null;
+  /** Day number of the last finished game, win or loss, so a day counts once. */
+  lastPlayedDay?: number | null;
   /** guessCounts[n] = number of wins that took n guesses. */
   guessCounts: Record<number, number>;
 }
@@ -21,19 +23,26 @@ export const EMPTY_STATS: Stats = {
   currentStreak: 0,
   maxStreak: 0,
   lastWinDay: null,
+  lastPlayedDay: null,
   guessCounts: {},
 };
 
-/** Record a win on `day` after `guessCount` guesses. Classic mode has no losses. */
+function alreadyRecorded(stats: Stats, day: number): boolean {
+  return stats.lastPlayedDay === day || stats.lastWinDay === day;
+}
+
+/** Record a win on `day` after `guessCount` guesses. */
 export function recordWin(
   stats: Stats,
   day: number,
   guessCount: number,
 ): Stats {
-  if (stats.lastWinDay === day) return stats;
+  if (alreadyRecorded(stats, day)) return stats;
   const currentStreak =
     stats.lastWinDay === day - 1 ? stats.currentStreak + 1 : 1;
   return {
+    ...stats,
+    lastPlayedDay: day,
     played: stats.played + 1,
     wins: stats.wins + 1,
     currentStreak,
@@ -43,6 +52,17 @@ export function recordWin(
       ...stats.guessCounts,
       [guessCount]: (stats.guessCounts[guessCount] ?? 0) + 1,
     },
+  };
+}
+
+/** Record a loss on `day` (only modes with a guess limit can be lost). */
+export function recordLoss(stats: Stats, day: number): Stats {
+  if (alreadyRecorded(stats, day)) return stats;
+  return {
+    ...stats,
+    lastPlayedDay: day,
+    played: stats.played + 1,
+    currentStreak: 0,
   };
 }
 

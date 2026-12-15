@@ -73,3 +73,43 @@ export type BookName = (typeof BOOKS)[number];
 export function bookIndex(book: BookName): number {
   return BOOKS.indexOf(book);
 }
+
+/** Traditional groupings, each a run of consecutive books. */
+const SECTIONS: [first: BookName, section: string][] = [
+  ["Genesis", "Law"],
+  ["Joshua", "History"],
+  ["Job", "Poetry"],
+  ["Isaiah", "Major Prophets"],
+  ["Hosea", "Minor Prophets"],
+  ["Matthew", "Gospels"],
+  ["Acts", "History"],
+  ["Romans", "Paul's Letters"],
+  ["Hebrews", "General Letters"],
+  ["Revelation", "Prophecy"],
+];
+
+export function testamentOf(book: BookName): "Old" | "New" {
+  return bookIndex(book) < bookIndex("Matthew") ? "Old" : "New";
+}
+
+export function sectionOf(book: BookName): string {
+  const i = bookIndex(book);
+  let section = SECTIONS[0]![1];
+  for (const [first, name] of SECTIONS)
+    if (bookIndex(first) <= i) section = name;
+  return section;
+}
+
+/** Books as guessable options, with common alternative names. */
+const BOOK_ALIASES: Partial<Record<BookName, string[]>> = {
+  Psalms: ["Psalm"],
+  "Song of Songs": ["Song of Solomon", "Canticles"],
+  Revelation: ["Revelations", "Apocalypse"],
+  Ecclesiastes: ["Qoheleth"],
+};
+
+export const BOOK_OPTIONS = BOOKS.map((b) => ({
+  id: b,
+  name: b,
+  aliases: BOOK_ALIASES[b] ?? [],
+}));

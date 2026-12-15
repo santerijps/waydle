@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   EMPTY_STATS,
   load,
+  recordLoss,
   recordWin,
   save,
   visibleStreak,
@@ -41,6 +42,26 @@ describe("recordWin", () => {
     recordWin(EMPTY_STATS, 100, 3);
     expect(EMPTY_STATS.played).toBe(0);
     expect(EMPTY_STATS.guessCounts).toEqual({});
+  });
+});
+
+describe("recordLoss", () => {
+  test("counts as played and breaks the streak", () => {
+    const s = recordLoss(recordWin(EMPTY_STATS, 100, 2), 101);
+    expect(s).toMatchObject({ played: 2, wins: 1, currentStreak: 0 });
+    expect(s.maxStreak).toBe(1);
+  });
+
+  test("a day can't be both lost and won", () => {
+    const lost = recordLoss(EMPTY_STATS, 100);
+    expect(recordWin(lost, 100, 3)).toBe(lost);
+    const won = recordWin(EMPTY_STATS, 100, 3);
+    expect(recordLoss(won, 100)).toBe(won);
+  });
+
+  test("a win after a loss starts a new streak", () => {
+    const s = recordWin(recordLoss(recordWin(EMPTY_STATS, 99, 1), 100), 101, 1);
+    expect(s.currentStreak).toBe(1);
   });
 });
 
