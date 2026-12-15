@@ -174,4 +174,121 @@ export const VERSES: Verse[] = [
     ref: "21:4",
     text: "He will wipe away every tear from their eyes. Death will be no more; neither will there be mourning, nor crying, nor pain, any more.",
   },
+
+  // Second batch (append only: see src/data/schedule.ts)
+  {
+    book: "Genesis",
+    ref: "1:27",
+    text: "God created man in his own image.",
+  },
+  {
+    book: "Exodus",
+    ref: "14:14",
+    text: "Yahweh will fight for you, and you shall be still.",
+  },
+  {
+    book: "1 Samuel",
+    ref: "16:7",
+    text: "For man looks at the outward appearance, but Yahweh looks at the heart.",
+  },
+  {
+    book: "Nehemiah",
+    ref: "8:10",
+    text: "The joy of Yahweh is your strength.",
+  },
+  {
+    book: "Psalms",
+    ref: "46:10",
+    text: "Be still, and know that I am God.",
+  },
+  {
+    book: "Psalms",
+    ref: "51:10",
+    text: "Create in me a clean heart, O God. Renew a right spirit within me.",
+  },
+  {
+    book: "Proverbs",
+    ref: "22:6",
+    text: "Train up a child in the way he should go, and when he is old he will not depart from it.",
+  },
+  {
+    book: "Isaiah",
+    ref: "53:5",
+    text: "But he was pierced for our transgressions. He was crushed for our iniquities.",
+  },
+  {
+    book: "Joel",
+    ref: "2:28",
+    text: "I will pour out my Spirit on all flesh; and your sons and your daughters will prophesy.",
+  },
+  {
+    book: "Amos",
+    ref: "5:24",
+    text: "But let justice roll on like rivers, and righteousness like a mighty stream.",
+  },
+  {
+    book: "Zephaniah",
+    ref: "3:17",
+    text: "Yahweh, your God, is among you, a mighty one who will save. He will rejoice over you with joy.",
+  },
+  {
+    book: "Matthew",
+    ref: "6:33",
+    text: "But seek first God’s Kingdom, and his righteousness; and all these things will be given to you as well.",
+  },
+  {
+    book: "Matthew",
+    ref: "11:28",
+    text: "Come to me, all you who labor and are heavily burdened, and I will give you rest.",
+  },
+  {
+    book: "Luke",
+    ref: "6:31",
+    text: "As you would like people to do to you, do exactly so to them.",
+  },
+  {
+    book: "John",
+    ref: "1:1",
+    text: "In the beginning was the Word, and the Word was with God, and the Word was God.",
+  },
+  {
+    book: "Acts",
+    ref: "1:8",
+    text: "But you will receive power when the Holy Spirit has come upon you.",
+  },
+  {
+    book: "Romans",
+    ref: "12:2",
+    text: "Don’t be conformed to this world, but be transformed by the renewing of your mind.",
+  },
+  {
+    book: "2 Corinthians",
+    ref: "5:17",
+    text: "Therefore if anyone is in Christ, he is a new creation.",
+  },
+  {
+    book: "2 Corinthians",
+    ref: "12:9",
+    text: "My grace is sufficient for you, for my power is made perfect in weakness.",
+  },
+  {
+    book: "Colossians",
+    ref: "3:23",
+    text: "And whatever you do, work heartily, as for the Lord, and not for men.",
+  },
+  {
+    book: "1 Thessalonians",
+    ref: "5:17",
+    text: "Pray without ceasing.",
+  },
+  {
+    book: "Hebrews",
+    ref: "13:8",
+    text: "Jesus Christ is the same yesterday, today, and forever.",
+  },
+  {
+    book: "Revelation",
+    ref: "3:20",
+    text: "Behold, I stand at the door and knock.",
+  },
 ];

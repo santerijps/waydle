@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { dailyIndex, dayNumber } from "../lib/daily";
+import { SCHEDULE } from "../data/schedule";
+import { dayNumber, scheduledIndex } from "../lib/daily";
 import {
   EMPTY_STATS,
   load,
@@ -8,6 +9,8 @@ import {
   save,
   type DayState,
 } from "../lib/stats";
+
+export type Mode = keyof typeof SCHEDULE;
 
 export interface DailyGame {
   today: number;
@@ -26,25 +29,25 @@ export interface DailyGame {
  * localStorage under `<mode>:day` and stats under `<mode>:stats`.
  */
 export function useDailyGame(opts: {
-  mode: string;
-  size: number;
+  mode: Mode;
   seed: number;
   maxGuesses?: number;
 }): DailyGame {
-  const { mode, size, seed, maxGuesses = Infinity } = opts;
+  const { mode, seed, maxGuesses = Infinity } = opts;
   const stateKey = `${mode}:day`;
   const statsKey = `${mode}:stats`;
   const today = useMemo(() => dayNumber(new Date()), []);
   const index = useMemo(
-    () => dailyIndex(today, size, seed),
-    [today, size, seed],
+    () => scheduledIndex(today, SCHEDULE[mode], seed),
+    [today, mode, seed],
   );
 
   const [state, setState] = useState<DayState>(() => {
     const saved = load<DayState | null>(localStorage, stateKey, null);
-    return saved?.day === today
+    // A saved game only counts if it was for this exact puzzle.
+    return saved?.day === today && saved.puzzle === index
       ? saved
-      : { day: today, guesses: [], won: false };
+      : { day: today, puzzle: index, guesses: [], won: false };
   });
   useEffect(() => save(localStorage, stateKey, state), [stateKey, state]);
 
@@ -54,7 +57,7 @@ export function useDailyGame(opts: {
   function guess(value: string, correct: boolean) {
     if (done) return;
     const guesses = [...state.guesses, value];
-    setState({ day: today, guesses, won: correct });
+    setState({ day: today, puzzle: index, guesses, won: correct });
     const stats = load(localStorage, statsKey, EMPTY_STATS);
     if (correct)
       save(localStorage, statsKey, recordWin(stats, today, guesses.length));

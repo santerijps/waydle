@@ -1,7 +1,7 @@
 const MS_PER_DAY = 86_400_000;
 
-/** Puzzle #1 is on this day. */
-export const LAUNCH_DATE = { year: 2026, month: 12, day: 15 };
+/** Puzzle #1 is on this day. Every mode's first release starts here. */
+export const LAUNCH_DATE = "2026-12-15";
 
 /** Days since 1970-01-01 for the player's local calendar date, so puzzles reset at local midnight. */
 export function dayNumber(date: Date): number {
@@ -11,10 +11,7 @@ export function dayNumber(date: Date): number {
 }
 
 export function puzzleNumber(date: Date): number {
-  const launch =
-    Date.UTC(LAUNCH_DATE.year, LAUNCH_DATE.month - 1, LAUNCH_DATE.day) /
-    MS_PER_DAY;
-  return dayNumber(date) - launch + 1;
+  return dayNumber(date) - isoDay(LAUNCH_DATE) + 1;
 }
 
 /** Small seeded PRNG (mulberry32). Returns floats in [0, 1). */
@@ -40,13 +37,50 @@ export function seededOrder(n: number, seed: number): number[] {
   return order;
 }
 
+/** Day number of an ISO date such as "2026-12-15". */
+export function isoDay(iso: string): number {
+  const [y, m, d] = iso.split("-").map(Number);
+  return Date.UTC(y!, m! - 1, d!) / MS_PER_DAY;
+}
+
 /**
- * Index of the day's answer in a list of n items. Each run of n days uses
- * every item once, in an order that changes from run to run.
- * Adding items to the list changes the schedule.
+ * From day `from` (ISO date), the first `count` items of a list are in play.
+ * A mode's releases only ever grow: add a new release, never edit an old one.
  */
-export function dailyIndex(day: number, n: number, seed: number): number {
-  if (n <= 0) throw new Error("dailyIndex needs a non-empty list");
-  const cycle = Math.floor(day / n);
-  return seededOrder(n, seed + cycle)[day - cycle * n]!;
+export interface Release {
+  from: string;
+  count: number;
+}
+
+/**
+ * Index of the day's answer. Days run in cycles: each cycle shuffles the
+ * items in play when it starts and uses each one once. A new release joins
+ * at the next cycle, so adding content never changes today or any earlier day.
+ * The first day of a cycle is never the same item as the day before.
+ * Days before the first release get the first day's puzzle.
+ */
+export function scheduledIndex(
+  day: number,
+  releases: readonly Release[],
+  seed: number,
+): number {
+  const first = releases[0];
+  if (!first) throw new Error("scheduledIndex needs at least one release");
+  const starts = releases.map((r) => ({ day: isoDay(r.from), count: r.count }));
+  const inPlay = (d: number) =>
+    starts.reduce((n, r) => (r.day <= d ? r.count : n), first.count);
+
+  const target = Math.max(day, starts[0]!.day);
+  let cycleStart = starts[0]!.day;
+  let previousLast = -1;
+  for (let cycle = 0; ; cycle++) {
+    const n = inPlay(cycleStart);
+    if (n <= 0) throw new Error("a release must have at least one item");
+    const order = seededOrder(n, seed + cycle);
+    if (n > 1 && order[0] === previousLast)
+      [order[0], order[1]] = [order[1]!, order[0]!];
+    if (target < cycleStart + n) return order[target - cycleStart]!;
+    previousLast = order[n - 1]!;
+    cycleStart += n;
+  }
 }

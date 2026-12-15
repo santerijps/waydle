@@ -44,7 +44,19 @@ export type Role =
   | "Tax collector"
   | "Teacher"
   | "Warrior"
-  | "Widow";
+  | "Widow"
+  | "Farmer"
+  | "Hunter"
+  | "Landowner"
+  | "Mother"
+  | "Prince"
+  | "Prisoner"
+  | "Scribe"
+  | "Servant"
+  | "Shepherd"
+  | "Soldier"
+  | "Spy"
+  | "Tentmaker";
 
 /** An Israelite tribe where scripture states it, otherwise the person's people. */
 export type People =
@@ -63,7 +75,11 @@ export type People =
   | "Moabite"
   | "Philistine"
   | "Phoenician"
-  | "Roman";
+  | "Roman"
+  | "Asher"
+  | "Aramean"
+  | "Egyptian"
+  | "Persian";
 
 export type Place =
   | "Eden"
@@ -85,7 +101,12 @@ export type Place =
   | "Samaria"
   | "Asia Minor"
   | "Greece"
-  | "Rome";
+  | "Rome"
+  | "Land of Nod"
+  | "Sodom"
+  | "Edom"
+  | "Aram"
+  | "Damascus";
 
 export interface Character extends Named {
   gender: Gender;

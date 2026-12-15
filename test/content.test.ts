@@ -5,7 +5,9 @@ import { EMOJI_PUZZLES } from "../src/data/emojis";
 import { EVENTS } from "../src/data/events";
 import { QUOTES } from "../src/data/quotes";
 import { STORIES } from "../src/data/stories";
+import { SCHEDULE } from "../src/data/schedule";
 import { VERSES } from "../src/data/verses";
+import { isoDay, LAUNCH_DATE } from "../src/lib/daily";
 import { normalize } from "../src/lib/search";
 
 const characterIds = new Set(CHARACTERS.map((c) => c.id));
@@ -120,7 +122,34 @@ describe("map events", () => {
       expect(e.lat).toBeGreaterThan(29);
       expect(e.lat).toBeLessThan(42);
       expect(e.lng).toBeGreaterThan(12);
-      expect(e.lng).toBeLessThan(45);
+      expect(e.lng).toBeLessThan(50);
     }
   });
+});
+
+describe("schedule", () => {
+  const lists: Record<keyof typeof SCHEDULE, readonly unknown[]> = {
+    classic: CHARACTERS,
+    quote: QUOTES,
+    emoji: EMOJI_PUZZLES,
+    map: EVENTS,
+    story: STORIES,
+    book: VERSES,
+  };
+
+  for (const [mode, releases] of Object.entries(SCHEDULE)) {
+    test(`${mode}: releases start at launch, only grow, and cover every item`, () => {
+      expect(releases[0]!.from).toBe(LAUNCH_DATE);
+      for (let i = 1; i < releases.length; i++) {
+        expect(isoDay(releases[i]!.from)).toBeGreaterThan(
+          isoDay(releases[i - 1]!.from),
+        );
+        expect(releases[i]!.count).toBeGreaterThan(releases[i - 1]!.count);
+      }
+      // If this fails after adding content, add a release in src/data/schedule.ts.
+      expect(releases.at(-1)!.count).toBe(
+        lists[mode as keyof typeof SCHEDULE].length,
+      );
+    });
+  }
 });

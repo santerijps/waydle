@@ -17,13 +17,11 @@ import {
 import { shareText } from "../lib/share";
 
 const MAX_GUESSES = 5;
-const START = { center: [33.5, 30] as L.LatLngTuple, zoom: 5 };
 
 /** Click where the event happened. */
 export function MapMode() {
   const game = useDailyGame({
     mode: "map",
-    size: EVENTS.length,
     seed: 0x3a9,
     maxGuesses: MAX_GUESSES,
   });
@@ -41,7 +39,11 @@ export function MapMode() {
   // Create the map once.
   useEffect(() => {
     if (!mapDiv.current) return;
-    const m = L.map(mapDiv.current).setView(START.center, START.zoom);
+    // Start zoomed to fit every event in the game, which says nothing about today's.
+    const m = L.map(mapDiv.current).fitBounds(
+      L.latLngBounds(EVENTS.map((e) => [e.lat, e.lng])),
+      { padding: [16, 16] },
+    );
     // No place labels: modern town names would give answers away.
     L.tileLayer(
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}",

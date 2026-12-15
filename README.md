@@ -32,8 +32,25 @@ bun run verify      # fmt --check, check and test together
 - `src/modes/`: one small component per game mode
 - `test/`: `bun test` suites, including checks on the character data
 
-## Adding characters
+## Content
 
-Add entries to `src/data/characters.ts` and run `bun test`. The tests reject
-duplicate ids or names, and characters that can't be told apart by their attributes.
-Adding characters changes the daily schedule, so add them in batches, not in the middle of a day.
+| Mode    | Puzzles        | Repeats after |
+| ------- | -------------- | ------------- |
+| Classic | 91 characters  | 91 days       |
+| Quote   | 77 quotes      | 77 days       |
+| Emoji   | 91 emoji clues | 91 days       |
+| Map     | 50 events      | 50 days       |
+| Story   | 54 stories     | 54 days       |
+| Book    | 56 verses      | 56 days       |
+
+## Adding content
+
+1. Append new items to the **end** of the data list in `src/data/`. Never insert, reorder or delete.
+2. For quotes and verses, add the WEB text of the verse to `test/fixtures/web.json`.
+3. Add a release to `src/data/schedule.ts`, dated today or later, with the new total.
+4. Run `bun test`.
+
+New items join at the start of the mode's next cycle, so adding content never
+changes today's puzzle or any earlier one. The tests reject duplicate or
+indistinguishable characters, quotes that aren't exact WEB excerpts, and items
+that haven't been released (step 3).

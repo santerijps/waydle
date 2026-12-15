@@ -13,6 +13,8 @@ export interface Stats {
 
 export interface DayState {
   day: number;
+  /** Index of the puzzle these guesses were for. */
+  puzzle?: number;
   guesses: string[];
   won: boolean;
 }

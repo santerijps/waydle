@@ -7,7 +7,7 @@ import type { Named } from "../lib/search";
 import { shareText } from "../lib/share";
 import { GuessInput } from "./GuessInput";
 import { ResultLine } from "./ResultLine";
-import { useDailyGame } from "./useDailyGame";
+import { useDailyGame, type Mode } from "./useDailyGame";
 
 /**
  * A daily "guess the name" game: every mode except Map is one of these.
@@ -16,7 +16,7 @@ import { useDailyGame } from "./useDailyGame";
  */
 export function GuessMode<P, O extends Named>(props: {
   /** Storage key and share label. */
-  mode: string;
+  mode: Mode;
   label: string;
   seed: number;
   puzzles: readonly P[];
@@ -34,7 +34,6 @@ export function GuessMode<P, O extends Named>(props: {
   const byId = useMemo(() => new Map(options.map((o) => [o.id, o])), [options]);
   const game = useDailyGame({
     mode: props.mode,
-    size: puzzles.length,
     seed: props.seed,
   });
   const puzzle = puzzles[game.index]!;
