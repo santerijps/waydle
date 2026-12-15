@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { APP_NAME } from "./config";
+import { Logo } from "./Logo";
 import { BookMode } from "./modes/BookMode";
 import { ClassicMode } from "./modes/ClassicMode";
 import { EmojiMode } from "./modes/EmojiMode";
@@ -43,7 +44,10 @@ export function App() {
   return (
     <main>
       <header class="masthead">
-        <h1>{APP_NAME}</h1>
+        <h1>
+          <Logo />
+          {APP_NAME}
+        </h1>
         <p>
           <time dateTime={now.toLocaleDateString("sv-SE")}>
             {dateFormat.format(now)}

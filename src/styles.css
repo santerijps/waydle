@@ -61,6 +61,14 @@ main {
   letter-spacing: 0.01em;
 }
 
+/* Inline, so the heading keeps the text's baseline for the date beside it. */
+.masthead .logo {
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.3em;
+  vertical-align: -0.14em;
+}
+
 .masthead p {
   margin: 0;
   font-size: 13px;
