@@ -438,28 +438,59 @@ button:active:not(:disabled) {
 
 /* Footer */
 
+/* "Colophon": centred, like the last page of a printed book. */
+
 .footer {
-  margin-top: 64px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin-top: 80px;
   font-size: 13px;
+  line-height: 1.7;
   color: var(--muted);
+  text-align: center;
+}
+
+.footer-rule {
+  width: 40px;
+  height: 1px;
+  background: var(--ink);
 }
 
 .footer p {
-  margin: 0 0 8px;
+  margin: 0;
 }
 
-.footer a {
+.footer p a {
   color: var(--ink);
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
-  text-decoration-color: var(--field);
-  transition: text-decoration-color 0.2s ease;
+  text-decoration-color: #bdbdbd;
+  transition: text-decoration-color 0.25s ease;
 }
 
-.footer a:hover {
+.footer p a:hover {
   text-decoration-color: var(--ink);
+}
+
+.footer-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.footer-source:hover {
+  background: var(--ink);
+  color: #fff;
 }
 
 /* Motion */
