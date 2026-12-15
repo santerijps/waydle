@@ -6,6 +6,7 @@ import {
   distanceKm,
   distanceStatus,
   encodeLatLng,
+  nearestWithin,
 } from "../src/lib/geo";
 
 const jerusalem = { lat: 31.778, lng: 35.235 };
@@ -69,5 +70,20 @@ describe("encode and decode", () => {
     expect(decodeLatLng("")).toBeUndefined();
     expect(decodeLatLng("abc,1")).toBeUndefined();
     expect(decodeLatLng("1")).toBeUndefined();
+  });
+});
+
+describe("nearestWithin", () => {
+  const pts = [
+    { x: 0, y: 0 },
+    { x: 20, y: 0 },
+  ];
+  test("picks the closest candidate in range", () => {
+    expect(nearestWithin({ x: 14, y: 0 }, pts, 10)).toBe(1);
+    expect(nearestWithin({ x: 3, y: 4 }, pts, 10)).toBe(0);
+  });
+  test("returns -1 when nothing is in range", () => {
+    expect(nearestWithin({ x: 10, y: 30 }, pts, 10)).toBe(-1);
+    expect(nearestWithin({ x: 0, y: 0 }, [], 10)).toBe(-1);
   });
 });

@@ -57,3 +57,29 @@ export function decodeLatLng(s: string): LatLng | undefined {
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return undefined;
   return { lat, lng };
 }
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/**
+ * Index of the candidate nearest to `click`, if it is within `maxPx` pixels;
+ * otherwise -1. Used to snap a click onto a place marker.
+ */
+export function nearestWithin(
+  click: Point,
+  candidates: readonly Point[],
+  maxPx: number,
+): number {
+  let best = -1;
+  let bestDist = maxPx;
+  candidates.forEach((c, i) => {
+    const d = Math.hypot(c.x - click.x, c.y - click.y);
+    if (d <= bestDist) {
+      best = i;
+      bestDist = d;
+    }
+  });
+  return best;
+}

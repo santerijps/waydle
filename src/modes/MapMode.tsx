@@ -3,6 +3,7 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { APP_NAME } from "../config";
 import { EVENTS } from "../data/events";
+import { PLACES } from "../data/places";
 import { ResultLine } from "../game/ResultLine";
 import { useDailyGame } from "../game/useDailyGame";
 import { puzzleNumber } from "../lib/daily";
@@ -12,11 +13,14 @@ import {
   distanceKm,
   distanceStatus,
   encodeLatLng,
+  nearestWithin,
   type LatLng,
 } from "../lib/geo";
 import { shareText } from "../lib/share";
 
 const MAX_GUESSES = 5;
+/** A click this close (in screen pixels) to a place dot snaps onto it. */
+const SNAP_PX = 10;
 
 /** Click where the event happened. */
 export function MapMode() {
@@ -52,17 +56,35 @@ export function MapMode() {
         attribution: "Tiles &copy; Esri, USGS, NOAA",
       },
     ).addTo(m);
+    // Unlabeled dots for known biblical places. Clicks pass through to the map.
+    for (const p of PLACES)
+      L.circleMarker([p.lat, p.lng], {
+        radius: 4,
+        weight: 1,
+        color: "#444",
+        fillColor: "#444",
+        fillOpacity: 0.7,
+        interactive: false,
+      }).addTo(m);
     layer.current = L.layerGroup().addTo(m);
     map.current = m;
     return () => m.remove();
   }, []);
 
   // Clicking places (or moves) the pending pin while the game is on.
+  // A click close to a dot snaps onto that place.
   useEffect(() => {
     const m = map.current;
     if (!m || game.done) return;
-    const onClick = (e: L.LeafletMouseEvent) =>
-      setPending({ lat: e.latlng.lat, lng: e.latlng.lng });
+    const onClick = (e: L.LeafletMouseEvent) => {
+      const i = nearestWithin(
+        e.containerPoint,
+        PLACES.map((p) => m.latLngToContainerPoint([p.lat, p.lng])),
+        SNAP_PX,
+      );
+      const p = PLACES[i];
+      setPending(p ? { lat: p.lat, lng: p.lng } : e.latlng);
+    };
     m.on("click", onClick);
     return () => void m.off("click", onClick);
   }, [game.done]);
