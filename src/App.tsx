@@ -1,6 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
 import { APP_NAME } from "./config";
-import { puzzleNumber } from "./lib/daily";
 import { BookMode } from "./modes/BookMode";
 import { ClassicMode } from "./modes/ClassicMode";
 import { EmojiMode } from "./modes/EmojiMode";
@@ -46,7 +45,9 @@ export function App() {
       <header class="masthead">
         <h1>{APP_NAME}</h1>
         <p>
-          No. {puzzleNumber(now)} · {dateFormat.format(now)}
+          <time dateTime={now.toLocaleDateString("sv-SE")}>
+            {dateFormat.format(now)}
+          </time>
         </p>
       </header>
       <nav
@@ -67,6 +68,18 @@ export function App() {
       <div class="mode" key={mode.id}>
         <mode.Component />
       </div>
+      <footer class="footer">
+        <p>A new puzzle in every mode each day, at midnight your time.</p>
+        <p>
+          Scripture from the{" "}
+          <a href="https://worldenglish.bible/">World English Bible</a> (public
+          domain). Map tiles by Esri. Built with{" "}
+          <a href="https://bun.com">Bun</a>,{" "}
+          <a href="https://preactjs.com">Preact</a> and{" "}
+          <a href="https://leafletjs.com">Leaflet</a>. Source on{" "}
+          <a href="https://github.com/santerijps/waydle">GitHub</a>.
+        </p>
+      </footer>
     </main>
   );
 }

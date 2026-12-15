@@ -1,12 +1,10 @@
 import * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { APP_NAME } from "../config";
 import { EVENTS } from "../data/events";
 import { PLACES } from "../data/places";
 import { ResultLine } from "../game/ResultLine";
 import { useDailyGame } from "../game/useDailyGame";
-import { puzzleNumber } from "../lib/daily";
 import {
   arrow,
   decodeLatLng,
@@ -16,7 +14,6 @@ import {
   nearestWithin,
   type LatLng,
 } from "../lib/geo";
-import { shareText } from "../lib/share";
 
 const MAX_GUESSES = 5;
 /** A click this close (in screen pixels) to a place dot snaps onto it. */
@@ -163,17 +160,6 @@ export function MapMode() {
     setPending(null);
   }
 
-  function share(): string {
-    return shareText({
-      appName: APP_NAME,
-      mode: "Map",
-      puzzle: puzzleNumber(new Date()),
-      rows: [guesses.map((g) => distanceStatus(g.km))],
-      won: game.won,
-      guessCount: game.guesses.length,
-    });
-  }
-
   return (
     <section class="game">
       <h2 class="prompt">Where did this happen?</h2>
@@ -182,7 +168,7 @@ export function MapMode() {
       <div ref={mapDiv} class="map" aria-label="Map. Tap to place a pin." />
 
       {game.done ? (
-        <ResultLine shareText={share}>
+        <ResultLine>
           <strong>{event.place}</strong> · {event.ref}
           <br />
           {game.won
@@ -213,7 +199,7 @@ export function MapMode() {
             return (
               <li key={guesses.length - i} class={`tile name-tile ${status}`}>
                 {status === "correct"
-                  ? "Found it"
+                  ? event.place
                   : `${Math.round(km)} km ${arrow(p, event)}`}
                 <span class="sr-only">
                   , {status === "partial" ? "close" : status}

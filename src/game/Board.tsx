@@ -15,7 +15,8 @@ const SAY: Record<Status, string> = {
   wrong: "wrong",
 };
 
-const ARROW: Record<Direction, string> = { earlier: "↑", later: "↓" };
+/** Down when the answer is older or earlier in the Bible, up when later. */
+const ARROW: Record<Direction, string> = { earlier: "↓", later: "↑" };
 
 /** Screen-reader text for a tile: its result, and where the answer lies. */
 function say(status: Status, direction?: Direction): string {

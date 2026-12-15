@@ -6,7 +6,6 @@ export function StoryMode() {
   return (
     <GuessMode
       mode="story"
-      label="Story"
       prompt="Which story is this?"
       seed={0x5707}
       puzzles={STORIES}

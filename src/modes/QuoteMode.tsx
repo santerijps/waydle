@@ -11,7 +11,6 @@ export function QuoteMode() {
   return (
     <GuessMode
       mode="quote"
-      label="Quote"
       prompt="Who said this?"
       seed={0x9a07e}
       puzzles={QUOTES}

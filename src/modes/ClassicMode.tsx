@@ -7,7 +7,6 @@ export function ClassicMode() {
   return (
     <GuessMode
       mode="classic"
-      label="Classic"
       prompt="Who is today’s character?"
       seed={0x5c1a55}
       puzzles={CHARACTERS}

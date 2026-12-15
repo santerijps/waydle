@@ -257,22 +257,7 @@ button:active:not(:disabled) {
   cursor: not-allowed;
 }
 
-.secondary {
-  border: 1px solid var(--ink);
-  background: #fff;
-  color: var(--ink);
-}
-
-.secondary:hover {
-  background: var(--ink);
-  color: #fff;
-}
-
 .result {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   padding: 16px 0;
   border-block: 1px solid var(--line);
   animation: fade-up 0.5s var(--ease) both;
@@ -449,6 +434,32 @@ button:active:not(:disabled) {
 
 .map-actions .hint {
   flex: 1;
+}
+
+/* Footer */
+
+.footer {
+  margin-top: 64px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.footer p {
+  margin: 0 0 8px;
+}
+
+.footer a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--field);
+  transition: text-decoration-color 0.2s ease;
+}
+
+.footer a:hover {
+  text-decoration-color: var(--ink);
 }
 
 /* Motion */

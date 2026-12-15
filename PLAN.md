@@ -60,7 +60,7 @@ Show a verse, theme or summary. The player guesses which book of the Bible it co
 
 - One daily puzzle per mode, picked from the date with a fixed seed. The same for everyone and reset at midnight (UTC or local, to be decided).
 - Autocomplete for guesses (characters, books, stories).
-- A results grid that can be shared using emojis only, with no spoilers.
+- No sharing: the game has no Share button (decided 2026-12-15).
 - Streaks and stats kept in localStorage (no accounts at first).
 - "Yesterday's answer" shown on each mode.
 - Works well on mobile, light and dark themes.

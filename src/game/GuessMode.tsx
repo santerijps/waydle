@@ -1,10 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useMemo } from "preact/hooks";
-import { APP_NAME } from "../config";
 import type { Cell, Column, Status } from "../lib/compare";
-import { puzzleNumber } from "../lib/daily";
 import type { Named } from "../lib/search";
-import { shareText } from "../lib/share";
 import { Board } from "./Board";
 import { GuessInput } from "./GuessInput";
 import { ResultLine } from "./ResultLine";
@@ -16,9 +13,8 @@ import { useDailyGame, type Mode } from "./useDailyGame";
  * of the clue, and can show feedback cells (Classic, Book).
  */
 export function GuessMode<P, O extends Named>(props: {
-  /** Storage key and share label. */
+  /** Storage key. */
   mode: Mode;
-  label: string;
   seed: number;
   /** The question, e.g. "Who said this?". */
   prompt: string;
@@ -54,19 +50,6 @@ export function GuessMode<P, O extends Named>(props: {
       cells: feedback ? feedback(o, answer) : [],
     }));
 
-  function share(): string {
-    return shareText({
-      appName: APP_NAME,
-      mode: props.label,
-      puzzle: puzzleNumber(new Date()),
-      rows: feedback
-        ? rows.map((r) => r.cells.map((c) => c.status))
-        : [rows.map((r) => r.status)],
-      won: game.won,
-      guessCount: game.guesses.length,
-    });
-  }
-
   const count = game.guesses.length;
 
   return (
@@ -77,7 +60,7 @@ export function GuessMode<P, O extends Named>(props: {
       )}
 
       {game.done ? (
-        <ResultLine shareText={share}>
+        <ResultLine>
           <strong>{answer.name}</strong>
           {props.reveal && <> · {props.reveal(puzzle)}</>}
           <br />
