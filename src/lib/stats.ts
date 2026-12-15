@@ -96,3 +96,14 @@ export function save(store: KeyValueStore, key: string, value: unknown): void {
     // Storage full or blocked (private mode): the game still works, it just won't remember.
   }
 }
+
+/**
+ * Every localStorage key starts with this, because other apps on the same
+ * origin (e.g. other GitHub Pages sites of the same user) share the storage.
+ */
+export const STORAGE_PREFIX = "waydle:";
+
+/** The localStorage key for one mode's saved day or stats. */
+export function storageKey(mode: string, kind: "day" | "stats"): string {
+  return `${STORAGE_PREFIX}${mode}:${kind}`;
+}

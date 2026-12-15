@@ -5,6 +5,7 @@ import {
   recordLoss,
   recordWin,
   save,
+  storageKey,
   visibleStreak,
   type KeyValueStore,
 } from "../src/lib/stats";
@@ -107,5 +108,12 @@ describe("load and save", () => {
       },
     };
     expect(() => save(failing, "k", 1)).not.toThrow();
+  });
+});
+
+describe("storageKey", () => {
+  test("prefixes every key with waydle:", () => {
+    expect(storageKey("classic", "day")).toBe("waydle:classic:day");
+    expect(storageKey("map", "stats")).toBe("waydle:map:stats");
   });
 });

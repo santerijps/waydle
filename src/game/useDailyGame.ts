@@ -7,6 +7,7 @@ import {
   recordLoss,
   recordWin,
   save,
+  storageKey,
   type DayState,
 } from "../lib/stats";
 
@@ -26,7 +27,7 @@ export interface DailyGame {
 
 /**
  * Today's puzzle for one mode, with the player's guesses kept in
- * localStorage under `<mode>:day` and stats under `<mode>:stats`.
+ * localStorage under `waydle:<mode>:day` and stats under `waydle:<mode>:stats`.
  */
 export function useDailyGame(opts: {
   mode: Mode;
@@ -34,8 +35,8 @@ export function useDailyGame(opts: {
   maxGuesses?: number;
 }): DailyGame {
   const { mode, seed, maxGuesses = Infinity } = opts;
-  const stateKey = `${mode}:day`;
-  const statsKey = `${mode}:stats`;
+  const stateKey = storageKey(mode, "day");
+  const statsKey = storageKey(mode, "stats");
   const today = useMemo(() => dayNumber(new Date()), []);
   const index = useMemo(
     () => scheduledIndex(today, SCHEDULE[mode], seed),
