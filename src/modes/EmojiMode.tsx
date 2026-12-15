@@ -8,6 +8,7 @@ export function EmojiMode() {
     <GuessMode
       mode="emoji"
       label="Emoji"
+      prompt="Which character is this?"
       seed={0xe30f1}
       puzzles={EMOJI_PUZZLES}
       options={CHARACTERS}

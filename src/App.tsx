@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { APP_NAME } from "./config";
+import { puzzleNumber } from "./lib/daily";
 import { BookMode } from "./modes/BookMode";
 import { ClassicMode } from "./modes/ClassicMode";
 import { EmojiMode } from "./modes/EmojiMode";
@@ -21,8 +22,14 @@ function modeFromHash() {
   return MODES.find((m) => m.id === id) ?? MODES[0];
 }
 
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+});
+
 export function App() {
   const [mode, setMode] = useState(modeFromHash);
+  const now = new Date();
 
   useEffect(() => {
     const onHash = () => setMode(modeFromHash());
@@ -30,10 +37,23 @@ export function App() {
     return () => removeEventListener("hashchange", onHash);
   }, []);
 
+  useEffect(() => {
+    document.title = `${mode.label} · ${APP_NAME}`;
+  }, [mode]);
+
   return (
     <main>
-      <h1>{APP_NAME}</h1>
-      <nav>
+      <header class="masthead">
+        <h1>{APP_NAME}</h1>
+        <p>
+          No. {puzzleNumber(now)} · {dateFormat.format(now)}
+        </p>
+      </header>
+      <nav
+        class="tabs"
+        aria-label="Game modes"
+        style={{ "--i": MODES.indexOf(mode), "--n": MODES.length }}
+      >
         {MODES.map((m) => (
           <a
             key={m.id}
@@ -44,7 +64,9 @@ export function App() {
           </a>
         ))}
       </nav>
-      <mode.Component key={mode.id} />
+      <div class="mode" key={mode.id}>
+        <mode.Component />
+      </div>
     </main>
   );
 }

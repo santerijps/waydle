@@ -12,6 +12,7 @@ export function QuoteMode() {
     <GuessMode
       mode="quote"
       label="Quote"
+      prompt="Who said this?"
       seed={0x9a07e}
       puzzles={QUOTES}
       options={CHARACTERS}
@@ -22,11 +23,11 @@ export function QuoteMode() {
         <>
           <blockquote>{q.text}</blockquote>
           {!done && wrong >= REF_HINT_AFTER ? (
-            <p>
+            <p class="hint">
               {q.book} {q.ref}
             </p>
           ) : !done && wrong >= BOOK_HINT_AFTER ? (
-            <p>{q.book}</p>
+            <p class="hint">{q.book}</p>
           ) : null}
         </>
       )}

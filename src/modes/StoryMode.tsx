@@ -7,6 +7,7 @@ export function StoryMode() {
     <GuessMode
       mode="story"
       label="Story"
+      prompt="Which story is this?"
       seed={0x5707}
       puzzles={STORIES}
       options={STORIES}
@@ -14,7 +15,7 @@ export function StoryMode() {
       placeholder="Guess the story"
       reveal={(s) => s.ref}
       clue={(s, wrong, done) => (
-        <ol>
+        <ol class="clues">
           {s.clues.slice(0, done ? s.clues.length : wrong + 1).map((c) => (
             <li key={c}>{c}</li>
           ))}

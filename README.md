@@ -1,4 +1,4 @@
-# Scripture Guess (working title)
+# Waydle
 
 A daily Bible guessing game with six modes (see [PLAN.md](PLAN.md)):
 
@@ -11,6 +11,7 @@ A daily Bible guessing game with six modes (see [PLAN.md](PLAN.md)):
 
 Built with [Bun](https://bun.com) 1.4.5, Preact and Leaflet. Scripture text is the World English Bible (public domain). It uses "Yahweh" where many translations have "the LORD".
 Map tiles are Esri World Terrain Base (no place labels, so the map gives nothing away).
+Fonts (Cormorant Garamond, Inter; SIL OFL 1.1) are self-hosted in `src/fonts/`, Latin subset only.
 
 ## Commands
 

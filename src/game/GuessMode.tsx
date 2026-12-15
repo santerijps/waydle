@@ -5,6 +5,7 @@ import type { Cell, Column, Status } from "../lib/compare";
 import { puzzleNumber } from "../lib/daily";
 import type { Named } from "../lib/search";
 import { shareText } from "../lib/share";
+import { Board } from "./Board";
 import { GuessInput } from "./GuessInput";
 import { ResultLine } from "./ResultLine";
 import { useDailyGame, type Mode } from "./useDailyGame";
@@ -19,6 +20,8 @@ export function GuessMode<P, O extends Named>(props: {
   mode: Mode;
   label: string;
   seed: number;
+  /** The question, e.g. "Who said this?". */
+  prompt: string;
   puzzles: readonly P[];
   options: readonly O[];
   answerOf: (puzzle: P) => string;
@@ -45,7 +48,8 @@ export function GuessMode<P, O extends Named>(props: {
     .map((id) => byId.get(id))
     .filter((o): o is O => o !== undefined)
     .map((o) => ({
-      option: o,
+      key: o.id,
+      name: o.name,
       status: (o.id === answer.id ? "correct" : "wrong") as Status,
       cells: feedback ? feedback(o, answer) : [],
     }));
@@ -63,21 +67,22 @@ export function GuessMode<P, O extends Named>(props: {
     });
   }
 
-  const reveal = game.done && props.reveal ? ` (${props.reveal(puzzle)})` : "";
+  const count = game.guesses.length;
 
   return (
-    <section>
+    <section class="game">
+      <h2 class="prompt">{props.prompt}</h2>
       {props.clue && (
         <div class="clue">{props.clue(puzzle, wrong, game.done)}</div>
       )}
 
       {game.done ? (
-        <ResultLine
-          text={`${answer.name}${reveal}, ${game.guesses.length} ${
-            game.guesses.length === 1 ? "guess" : "guesses"
-          }.`}
-          shareText={share}
-        />
+        <ResultLine shareText={share}>
+          <strong>{answer.name}</strong>
+          {props.reveal && <> · {props.reveal(puzzle)}</>}
+          <br />
+          Solved in {count} {count === 1 ? "guess" : "guesses"}.
+        </ResultLine>
       ) : (
         <GuessInput
           options={options}
@@ -87,41 +92,7 @@ export function GuessMode<P, O extends Named>(props: {
         />
       )}
 
-      {rows.length > 0 && (
-        <div class="board">
-          <table>
-            {columns && (
-              <thead>
-                <tr>
-                  <th></th>
-                  {columns.map((c) => (
-                    <th key={c.key}>{c.label}</th>
-                  ))}
-                </tr>
-              </thead>
-            )}
-            <tbody>
-              {[...rows].reverse().map(({ option, status, cells }) => (
-                <tr key={option.id}>
-                  <th scope="row" class={columns ? "" : status}>
-                    {option.name}
-                  </th>
-                  {cells.map((cell) => (
-                    <td key={cell.key} class={cell.status}>
-                      {cell.value}
-                      {cell.direction && (
-                        <span aria-label={`answer is ${cell.direction}`}>
-                          {cell.direction === "earlier" ? " ↑" : " ↓"}
-                        </span>
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <Board columns={columns} rows={[...rows].reverse()} />
     </section>
   );
 }

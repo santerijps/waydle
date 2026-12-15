@@ -21,6 +21,12 @@ import { shareText } from "../lib/share";
 const MAX_GUESSES = 5;
 /** A click this close (in screen pixels) to a place dot snaps onto it. */
 const SNAP_PX = 10;
+/** Same colours as the tiles in styles.css. */
+const STATUS_COLOR = {
+  correct: "#2e7d32",
+  partial: "#b45309",
+  wrong: "#b91c1c",
+} as const;
 
 /** Click where the event happened. */
 export function MapMode() {
@@ -76,17 +82,31 @@ export function MapMode() {
   useEffect(() => {
     const m = map.current;
     if (!m || game.done) return;
-    const onClick = (e: L.LeafletMouseEvent) => {
+    const pinAt = (point: L.Point) => {
       const i = nearestWithin(
-        e.containerPoint,
+        point,
         PLACES.map((p) => m.latLngToContainerPoint([p.lat, p.lng])),
         SNAP_PX,
       );
       const p = PLACES[i];
-      setPending(p ? { lat: p.lat, lng: p.lng } : e.latlng);
+      setPending(
+        p ? { lat: p.lat, lng: p.lng } : m.containerPointToLatLng(point),
+      );
+    };
+    const onClick = (e: L.LeafletMouseEvent) => pinAt(e.containerPoint);
+    // Keyboard: arrow keys pan the map (Leaflet), Enter pins the centre.
+    const el = m.getContainer();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      pinAt(m.getSize().divideBy(2));
     };
     m.on("click", onClick);
-    return () => void m.off("click", onClick);
+    el.addEventListener("keydown", onKey);
+    return () => {
+      m.off("click", onClick);
+      el.removeEventListener("keydown", onKey);
+    };
   }, [game.done]);
 
   // Redraw markers whenever guesses or the pending pin change.
@@ -94,19 +114,45 @@ export function MapMode() {
     const g = layer.current;
     if (!g) return;
     g.clearLayers();
-    for (const { p, km } of guesses)
-      L.circleMarker([p.lat, p.lng], { radius: 6, color: "#a33" })
+    for (const { p, km } of guesses) {
+      const c = STATUS_COLOR[distanceStatus(km)];
+      L.circleMarker([p.lat, p.lng], {
+        radius: 7,
+        weight: 2,
+        color: "#fff",
+        fillColor: c,
+        fillOpacity: 1,
+      })
         .bindTooltip(`${Math.round(km)} km`)
         .addTo(g);
+    }
     if (pending && !game.done)
-      L.circleMarker([pending.lat, pending.lng], { radius: 7 }).addTo(g);
+      L.circleMarker([pending.lat, pending.lng], {
+        radius: 8,
+        weight: 3,
+        color: "#111",
+        fillColor: "#fff",
+        fillOpacity: 1,
+      }).addTo(g);
     if (game.done) {
-      L.circleMarker([event.lat, event.lng], { radius: 8, color: "#3a7d44" })
-        .bindTooltip(event.place, { permanent: true })
+      L.circleMarker([event.lat, event.lng], {
+        radius: 9,
+        weight: 3,
+        color: "#fff",
+        fillColor: STATUS_COLOR.correct,
+        fillOpacity: 1,
+      })
+        .bindTooltip(event.place, { permanent: true, direction: "top" })
         .addTo(g);
-      map.current?.setView([event.lat, event.lng], 7);
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      map.current?.flyTo([event.lat, event.lng], 7, {
+        animate: !reduce,
+        duration: 1.2,
+      });
     }
   }, [game.guesses, pending, game.done, event]);
+
+  const count = game.guesses.length;
 
   function submit() {
     if (!pending) return;
@@ -129,42 +175,52 @@ export function MapMode() {
   }
 
   return (
-    <section>
-      <p class="clue">
-        {event.title}.{" "}
-        {!game.done && `Guess ${game.guesses.length + 1} of ${MAX_GUESSES}.`}
-      </p>
+    <section class="game">
+      <h2 class="prompt">Where did this happen?</h2>
+      <p class="clue">{event.title}.</p>
+
+      <div ref={mapDiv} class="map" aria-label="Map. Tap to place a pin." />
 
       {game.done ? (
-        <ResultLine
-          text={
-            game.won
-              ? `${event.place} (${event.ref}), ${game.guesses.length} ${
-                  game.guesses.length === 1 ? "guess" : "guesses"
-                }.`
-              : `It was ${event.place} (${event.ref}).`
-          }
-          shareText={share}
-        />
+        <ResultLine shareText={share}>
+          <strong>{event.place}</strong> · {event.ref}
+          <br />
+          {game.won
+            ? `Found in ${count} ${count === 1 ? "guess" : "guesses"}.`
+            : "Not found this time."}
+        </ResultLine>
       ) : (
-        <p>
-          <button type="button" disabled={!pending} onClick={submit}>
+        <div class="map-actions">
+          <p class="hint">
+            Guess {count + 1} of {MAX_GUESSES}. Tap the map to place a pin, or
+            move it with the arrow keys and press Enter.
+          </p>
+          <button
+            type="button"
+            class="primary"
+            disabled={!pending}
+            onClick={submit}
+          >
             Guess
           </button>
-        </p>
+        </div>
       )}
 
-      <div ref={mapDiv} class="map" />
-
       {guesses.length > 0 && (
-        <ol>
-          {guesses.map(({ p, km }, i) => (
-            <li key={i}>
-              {distanceStatus(km) === "correct"
-                ? "Correct"
-                : `${Math.round(km)} km ${arrow(p, event)}`}
-            </li>
-          ))}
+        <ol class="name-list" aria-label="Your guesses">
+          {[...guesses].reverse().map(({ p, km }, i) => {
+            const status = distanceStatus(km);
+            return (
+              <li key={guesses.length - i} class={`tile name-tile ${status}`}>
+                {status === "correct"
+                  ? "Found it"
+                  : `${Math.round(km)} km ${arrow(p, event)}`}
+                <span class="sr-only">
+                  , {status === "partial" ? "close" : status}
+                </span>
+              </li>
+            );
+          })}
         </ol>
       )}
     </section>

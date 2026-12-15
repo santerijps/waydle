@@ -9,6 +9,7 @@ export function BookMode() {
     <GuessMode
       mode="book"
       label="Book"
+      prompt="Which book is this verse from?"
       seed={0xb00c}
       puzzles={VERSES}
       options={BOOK_OPTIONS}

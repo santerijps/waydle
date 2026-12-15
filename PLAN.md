@@ -2,7 +2,7 @@
 
 A daily guessing game with Bible and Christian themes, made up of several modes. Each mode has one puzzle per day, the same for every player, and picked from the date. Classic mode works like a Wordle-style attribute guesser. The other modes use other kinds of clues: quotes, emojis, maps and stories.
 
-> Working title only. Pick a name and visual identity of our own. Don't reuse branding from existing games.
+> Name: **Waydle**, as in "the way" (John 14:6). Visual identity: the "Scripture" design. A white page with black ink, Cormorant Garamond for headings and Inter for the interface. Colour appears only on the green, orange and red result tiles, and orange tiles are striped for colour-blind players. It has smooth transitions, honours reduced motion, aims for WCAG 2.2 AA, and works on desktop and mobile.
 
 ---
 
@@ -128,7 +128,6 @@ Bun's bundler compiles JSX/TSX natively, so JSX frameworks need no extra setup.
 
 ## Open questions
 
-- Name and branding.
 - Should apocryphal / deuterocanonical characters be included?
 - Daily reset in UTC or local time?
 - Add an endless / practice mode alongside the daily puzzles?
