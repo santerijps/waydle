@@ -29,6 +29,17 @@ describe("distanceKm", () => {
     expect(distanceKm(jerusalem, athens)).toBeGreaterThan(1200);
     expect(distanceKm(jerusalem, athens)).toBeLessThan(1300);
   });
+
+  // A player read these two the other way round, because the guess tiles
+  // weren't numbered. The numbers themselves are right.
+  test("Tyre is further from Gaza than Caesarea is", () => {
+    const gaza = { lat: 31.5, lng: 34.466 };
+    const tyre = { lat: 33.271, lng: 35.196 };
+    const caesarea = { lat: 32.5, lng: 34.892 };
+    expect(Math.round(distanceKm(tyre, gaza))).toBe(209);
+    expect(Math.round(distanceKm(caesarea, gaza))).toBe(118);
+    expect(arrow(tyre, gaza)).toBe("↓");
+  });
 });
 
 describe("bearing and arrow", () => {

@@ -116,18 +116,19 @@ export function MapMode() {
     const g = layer.current;
     if (!g) return;
     g.clearLayers();
-    for (const { p, km } of guesses) {
-      const c = STATUS_COLOR[distanceStatus(km)];
-      L.circleMarker([p.lat, p.lng], {
-        radius: 7,
-        weight: 2,
-        color: "#fff",
-        fillColor: c,
-        fillOpacity: 1,
+    // Numbered like the guess tiles below the map, so each pin matches its tile.
+    guesses.forEach(({ p, km }, i) => {
+      L.marker([p.lat, p.lng], {
+        icon: L.divIcon({
+          className: `guess-pin ${distanceStatus(km)}`,
+          html: String(i + 1),
+          iconSize: [22, 22],
+        }),
+        keyboard: false,
       })
-        .bindTooltip(`${Math.round(km)} km`)
+        .bindTooltip(`Guess ${i + 1}: ${Math.round(km)} km`)
         .addTo(g);
-    }
+    });
     if (pending && !game.done)
       L.circleMarker([pending.lat, pending.lng], {
         radius: 8,
@@ -205,9 +206,14 @@ export function MapMode() {
       {guesses.length > 0 && (
         <ol class="name-list" aria-label="Your guesses">
           {[...guesses].reverse().map(({ p, km }, i) => {
+            const n = guesses.length - i;
             const status = distanceStatus(km);
             return (
-              <li key={guesses.length - i} class={`tile name-tile ${status}`}>
+              <li key={n} class={`tile name-tile map-guess ${status}`}>
+                <span class="guess-no" aria-hidden="true">
+                  {n}
+                </span>
+                <span class="sr-only">Guess {n}: </span>
                 {status === "correct"
                   ? event.place
                   : `${Math.round(km)} km ${arrow(p, event)}`}
