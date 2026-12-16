@@ -35,15 +35,30 @@ export function arrow(a: LatLng, b: LatLng): string {
   return ARROWS[Math.round(bearing(a, b) / 45) % 8]!;
 }
 
-/** A guess this close counts as correct. */
-export const CORRECT_KM = 25;
-/** A guess this close counts as near (yellow when sharing). */
+/** A wrong place this close to the answer counts as near (orange). */
 export const NEAR_KM = 100;
 
-export function distanceStatus(km: number): Status {
-  if (km <= CORRECT_KM) return "correct";
-  if (km <= NEAR_KM) return "partial";
-  return "wrong";
+/**
+ * Only the answer's own dot is correct; another place is near if it's within
+ * NEAR_KM of the answer, and wrong beyond that.
+ */
+export function guessStatus(guess: string, answer: string, km: number): Status {
+  if (guess === answer) return "correct";
+  return km <= NEAR_KM ? "partial" : "wrong";
+}
+
+/** Index of the place nearest to `p` on the ground, or -1 if there are none. */
+export function nearestPlace(p: LatLng, places: readonly LatLng[]): number {
+  let best = -1;
+  let bestKm = Infinity;
+  places.forEach((q, i) => {
+    const km = distanceKm(p, q);
+    if (km < bestKm) {
+      best = i;
+      bestKm = km;
+    }
+  });
+  return best;
 }
 
 /** Guesses are stored as "lat,lng" strings. */
@@ -63,9 +78,38 @@ export interface Point {
   y: number;
 }
 
+/** A tap within this many pixels of two dots could have meant either. */
+export const CROWDED_PX = 12;
+/** ...if it's this close to equally far from both. */
+const TIE_PX = 3;
+
+/**
+ * What a tap at `click` chooses among the dots on screen: the nearest dot,
+ * however far; or, if it's about as close to a second dot and both are within
+ * CROWDED_PX, nothing yet ("zoom"), because there's no telling which was
+ * meant. A tap on or next to one dot picks it, even with others close by.
+ * `canZoom` false (fully zoomed in) always picks the nearest.
+ */
+export function pickDot(
+  click: Point,
+  dots: readonly Point[],
+  canZoom: boolean,
+): { pick: number } | "zoom" | null {
+  const order = dots
+    .map((d, i) => ({ i, px: Math.hypot(d.x - click.x, d.y - click.y) }))
+    .sort((a, b) => a.px - b.px);
+  const [first, second] = order;
+  if (!first) return null;
+  const crowded =
+    second !== undefined &&
+    second.px <= CROWDED_PX &&
+    second.px - first.px < TIE_PX;
+  return crowded && canZoom ? "zoom" : { pick: first.i };
+}
+
 /**
  * Index of the candidate nearest to `click`, if it is within `maxPx` pixels;
- * otherwise -1. Used to snap a click onto a place marker.
+ * otherwise -1. Used to find the dot under the mouse.
  */
 export function nearestWithin(
   click: Point,

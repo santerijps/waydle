@@ -4,9 +4,11 @@ import {
   bearing,
   decodeLatLng,
   distanceKm,
-  distanceStatus,
   encodeLatLng,
+  guessStatus,
+  nearestPlace,
   nearestWithin,
+  pickDot,
 } from "../src/lib/geo";
 
 const jerusalem = { lat: 31.778, lng: 35.235 };
@@ -59,13 +61,56 @@ describe("bearing and arrow", () => {
   });
 });
 
-describe("distanceStatus", () => {
-  test("thresholds", () => {
-    expect(distanceStatus(0)).toBe("correct");
-    expect(distanceStatus(25)).toBe("correct");
-    expect(distanceStatus(26)).toBe("partial");
-    expect(distanceStatus(100)).toBe("partial");
-    expect(distanceStatus(101)).toBe("wrong");
+describe("guessStatus", () => {
+  test("only the answer's own place is correct", () => {
+    expect(guessStatus("Jerusalem", "Jerusalem", 0)).toBe("correct");
+    // Bethany is 3 km from Jerusalem, but it's a different place.
+    expect(guessStatus("Bethany", "Jerusalem", 3)).toBe("partial");
+  });
+  test("other places are near within 100 km, wrong beyond", () => {
+    expect(guessStatus("Joppa", "Jerusalem", 100)).toBe("partial");
+    expect(guessStatus("Tyre", "Jerusalem", 101)).toBe("wrong");
+  });
+});
+
+describe("nearestPlace", () => {
+  test("finds the closest place on the ground", () => {
+    const places = [jerusalem, bethlehem, athens];
+    expect(nearestPlace({ lat: 31.7, lng: 35.19 }, places)).toBe(1);
+    expect(nearestPlace({ lat: 38, lng: 24 }, places)).toBe(2);
+    expect(nearestPlace(jerusalem, [])).toBe(-1);
+  });
+});
+
+describe("pickDot", () => {
+  const far = [
+    { x: 0, y: 0 },
+    { x: 100, y: 0 },
+  ];
+  test("picks the nearest dot, however far the tap is", () => {
+    expect(pickDot({ x: 30, y: 200 }, far, true)).toEqual({ pick: 0 });
+    expect(pickDot({ x: 60, y: 0 }, far, true)).toEqual({ pick: 1 });
+  });
+  test("a tap on or next to a dot picks it, even with a neighbour close by", () => {
+    // Like Jerusalem with Bethany 5px away.
+    const pair = [
+      { x: 0, y: 0 },
+      { x: 5, y: 0 },
+    ];
+    expect(pickDot({ x: 0, y: 0 }, pair, true)).toEqual({ pick: 0 });
+    expect(pickDot({ x: -1, y: 1 }, pair, true)).toEqual({ pick: 0 });
+  });
+  test("a tap between two dots it can't tell apart zooms in", () => {
+    const pair = [
+      { x: 0, y: 0 },
+      { x: 8, y: 0 },
+    ];
+    expect(pickDot({ x: 4, y: 1 }, pair, true)).toBe("zoom");
+    // Fully zoomed in: take the nearest.
+    expect(pickDot({ x: 3, y: 0 }, pair, false)).toEqual({ pick: 0 });
+  });
+  test("no dots, no pick", () => {
+    expect(pickDot({ x: 0, y: 0 }, [], true)).toBeNull();
   });
 });
 

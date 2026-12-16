@@ -1,8 +1,10 @@
 /**
- * Places named in the Bible whose sites are reasonably well identified,
- * shown on the map as unlabeled dots. The names are for maintainers only and
- * are never displayed: the player still has to know which dot is which.
- * Coordinates are approximate (the modern town or the excavated tell).
+ * Places named in the Bible whose sites are reasonably well identified, shown
+ * on the map as dots: towns, and a few landmarks where events happened. Every
+ * guess in Map mode is one of these dots. Names show on the map only if the
+ * player turns them on, and on their guesses once made.
+ * Coordinates are approximate (the modern town, the excavated tell or the
+ * traditional site).
  */
 export interface Place {
   name: string;
@@ -26,6 +28,7 @@ export const PLACES: Place[] = [
   { name: "Beersheba", lat: 31.245, lng: 34.84 },
   { name: "Arad", lat: 31.281, lng: 35.126 },
   { name: "En Gedi", lat: 31.461, lng: 35.388 },
+  { name: "Valley of Elah", lat: 31.695, lng: 34.96 },
 
   // Philistia and the coast
   { name: "Gaza", lat: 31.504, lng: 34.464 },
@@ -44,14 +47,18 @@ export const PLACES: Place[] = [
   { name: "Dothan", lat: 32.414, lng: 35.237 },
 
   // Jezreel Valley and Galilee
+  { name: "Mount Carmel", lat: 32.668, lng: 35.088 },
   { name: "Megiddo", lat: 32.585, lng: 35.185 },
   { name: "Jezreel", lat: 32.557, lng: 35.33 },
+  { name: "Spring of Harod", lat: 32.55, lng: 35.36 },
+  { name: "Mount Gilboa", lat: 32.45, lng: 35.41 },
   { name: "Shunem", lat: 32.608, lng: 35.335 },
   { name: "Nain", lat: 32.631, lng: 35.348 },
   { name: "Beth Shean", lat: 32.504, lng: 35.503 },
   { name: "Nazareth", lat: 32.702, lng: 35.297 },
   { name: "Cana", lat: 32.746, lng: 35.339 },
   { name: "Tiberias", lat: 32.794, lng: 35.531 },
+  { name: "Sea of Galilee", lat: 32.82, lng: 35.59 },
   { name: "Magdala", lat: 32.825, lng: 35.517 },
   { name: "Capernaum", lat: 32.881, lng: 35.575 },
   { name: "Chorazin", lat: 32.911, lng: 35.564 },
@@ -70,6 +77,7 @@ export const PLACES: Place[] = [
   { name: "Rabbah", lat: 31.954, lng: 35.934 },
   { name: "Heshbon", lat: 31.801, lng: 35.81 },
   { name: "Dibon", lat: 31.498, lng: 35.78 },
+  { name: "Mount Nebo", lat: 31.768, lng: 35.726 },
   { name: "Kir-hareseth", lat: 31.181, lng: 35.702 },
   { name: "Bozrah", lat: 30.733, lng: 35.603 },
 
@@ -135,3 +143,7 @@ export const PLACES: Place[] = [
   { name: "Puteoli", lat: 40.823, lng: 14.12 },
   { name: "Rome", lat: 41.893, lng: 12.483 },
 ];
+
+export function placeByName(name: string): Place | undefined {
+  return PLACES.find((p) => p.name === name);
+}

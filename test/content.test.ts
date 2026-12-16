@@ -4,12 +4,12 @@ import { CHARACTERS } from "../src/data/characters";
 import { EMOJI_PUZZLES } from "../src/data/emojis";
 import { EVENTS } from "../src/data/events";
 import { QUOTES } from "../src/data/quotes";
-import { PLACES } from "../src/data/places";
+import { PLACES, placeByName } from "../src/data/places";
 import { STORIES } from "../src/data/stories";
 import { SCHEDULE } from "../src/data/schedule";
 import { VERSES } from "../src/data/verses";
 import { isoDay, LAUNCH_DATE } from "../src/lib/daily";
-import { CORRECT_KM, distanceKm } from "../src/lib/geo";
+import { distanceKm } from "../src/lib/geo";
 import { normalize } from "../src/lib/search";
 
 const characterIds = new Set(CHARACTERS.map((c) => c.id));
@@ -171,10 +171,17 @@ describe("map places", () => {
       for (let j = i + 1; j < PLACES.length; j++)
         expect(distanceKm(PLACES[i]!, PLACES[j]!)).toBeGreaterThan(2);
   });
-  test("every map event has a dot within the correct radius", () => {
-    const missing = EVENTS.filter(
-      (e) => !PLACES.some((p) => distanceKm(p, e) <= CORRECT_KM),
-    ).map((e) => e.place);
+  test("every map event's answer is a dot on the map", () => {
+    // Guesses can only be dots, so an answer that isn't one can't be found.
+    const missing = EVENTS.filter((e) => !placeByName(e.site)).map(
+      (e) => `${e.id}: ${e.site}`,
+    );
     expect(missing).toEqual([]);
+  });
+  test("an event sits exactly on its dot", () => {
+    for (const e of EVENTS) {
+      const dot = placeByName(e.site)!;
+      expect([e.lat, e.lng]).toEqual([dot.lat, dot.lng]);
+    }
   });
 });

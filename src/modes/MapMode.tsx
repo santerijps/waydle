@@ -14,17 +14,19 @@ import {
   arrow,
   decodeLatLng,
   distanceKm,
-  distanceStatus,
   encodeLatLng,
+  guessStatus,
+  nearestPlace,
   nearestWithin,
+  pickDot,
   type LatLng,
 } from "../lib/geo";
 
 const MAX_GUESSES = 5;
 /** Guesses before "Give up" appears. */
 const GIVE_UP_AFTER = 3;
-/** A click this close (in screen pixels) to a place dot snaps onto it. */
-const SNAP_PX = 10;
+/** The mouse this close (in screen pixels) to a dot names it. */
+const HOVER_PX = 10;
 /** Remembers whether the player turned place names on. Off by default. */
 const NAMES_KEY = `${STORAGE_PREFIX}map:names`;
 /** Same colours as the tiles in styles.css. */
@@ -171,7 +173,7 @@ function placeNames(m: L.Map): { update: () => void; stop: () => void } {
   };
 
   const nameAt = (point: L.Point) => {
-    const i = nearestWithin(point, points(), SNAP_PX);
+    const i = nearestWithin(point, points(), HOVER_PX);
     const p = PLACES[i];
     if (!p || shown.has(i)) return void hover.remove();
     hover.setLatLng([p.lat, p.lng]).setContent(p.name);
@@ -219,10 +221,8 @@ export function MapMode() {
     giveUpAfter: GIVE_UP_AFTER,
   });
   const event = EVENTS[game.index]!;
-  // A pin snapped onto a place dot carries that place's name.
-  const [pending, setPending] = useState<(LatLng & { name?: string }) | null>(
-    null,
-  );
+  // The dot chosen but not yet guessed, as an index into PLACES.
+  const [pending, setPending] = useState<number | null>(null);
   const [showNames, setShowNames] = useState(() =>
     load(localStorage, NAMES_KEY, false),
   );
@@ -231,10 +231,18 @@ export function MapMode() {
   const layer = useRef<L.LayerGroup | null>(null);
   const names = useRef<ReturnType<typeof placeNames> | null>(null);
 
+  // Guesses are stored as coordinates; each is the dot there. (Games saved
+  // before guesses had to be dots show as the nearest dot.)
   const guesses = game.guesses
     .map(decodeLatLng)
     .filter((p): p is LatLng => p !== undefined)
-    .map((p) => ({ p, km: distanceKm(p, event) }));
+    .map((p) => PLACES[nearestPlace(p, PLACES)]!)
+    .map((p) => {
+      const km = distanceKm(p, event);
+      return { p, km, status: guessStatus(p.name, event.site, km) };
+    });
+  const guessed = new Set(guesses.map((g) => g.p.name));
+  const chosen = pending === null ? null : PLACES[pending]!;
 
   // Create the map once.
   useEffect(() => {
@@ -254,7 +262,8 @@ export function MapMode() {
         attribution: "Tiles &copy; Esri, USGS, NOAA",
       },
     ).addTo(m);
-    // Dots for known biblical places. Clicks pass through to the map.
+    // Dots for known biblical places: the only things a player can guess.
+    // Clicks pass through to the map, which picks the nearest dot.
     for (const p of PLACES)
       L.circleMarker([p.lat, p.lng], {
         radius: 4,
@@ -273,26 +282,21 @@ export function MapMode() {
     };
   }, []);
 
-  // Clicking places (or moves) the pending pin while the game is on.
-  // A click close to a dot snaps onto that place.
+  // While the game is on, a click chooses the nearest dot. Between dots too
+  // close to tell apart, it zooms in on them instead.
   useEffect(() => {
     const m = map.current;
     if (!m || game.done) return;
     const pinAt = (point: L.Point) => {
-      const i = nearestWithin(
-        point,
-        PLACES.map((p) => m.latLngToContainerPoint([p.lat, p.lng])),
-        SNAP_PX,
-      );
-      const p = PLACES[i];
-      setPending(
-        p
-          ? { lat: p.lat, lng: p.lng, name: p.name }
-          : m.containerPointToLatLng(point),
-      );
+      const dots = PLACES.map((p) => m.latLngToContainerPoint([p.lat, p.lng]));
+      const canZoom = m.getZoom() < m.getMaxZoom();
+      const pick = pickDot(point, dots, canZoom);
+      if (pick === "zoom")
+        m.setZoomAround(point, Math.min(m.getZoom() + 2, m.getMaxZoom()));
+      else if (pick) setPending(pick.pick);
     };
     const onClick = (e: L.LeafletMouseEvent) => pinAt(e.containerPoint);
-    // Keyboard: arrow keys pan the map (keyboardPan), Enter pins the centre.
+    // Keyboard: arrow keys pan the map (keyboardPan), Enter picks at the centre.
     const el = m.getContainer();
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Enter" && e.key !== " ") return;
@@ -313,31 +317,32 @@ export function MapMode() {
     if (!g) return;
     g.clearLayers();
     // Numbered like the guess tiles below the map, so each pin matches its tile.
-    guesses.forEach(({ p, km }, i) => {
+    guesses.forEach(({ p, km, status }, i) => {
       L.marker([p.lat, p.lng], {
         icon: L.divIcon({
-          className: `guess-pin ${distanceStatus(km)}`,
+          className: `guess-pin ${status}`,
           html: String(i + 1),
           iconSize: [22, 22],
         }),
         keyboard: false,
       })
-        .bindTooltip(`Guess ${i + 1}: ${Math.round(km)} km`)
+        .bindTooltip(`Guess ${i + 1}: ${p.name}, ${Math.round(km)} km`)
         .addTo(g);
     });
-    if (pending && !game.done) {
-      const pin = L.circleMarker([pending.lat, pending.lng], {
+    if (chosen && !game.done) {
+      const pin = L.circleMarker([chosen.lat, chosen.lng], {
         radius: 8,
         weight: 3,
         color: "#111",
         fillColor: "#fff",
         fillOpacity: 1,
       }).addTo(g);
-      // With names on, say which place the pin snapped to: on a phone there's
-      // no hover, and the finger hides the dot.
-      if (showNames && pending.name)
+      // With names on, say which place is chosen: on a phone there's no hover,
+      // and the finger hides the dot. With names off, the name shows only
+      // once guessed, so tapping around can't reveal every dot's name.
+      if (showNames)
         pin
-          .bindTooltip(pending.name, {
+          .bindTooltip(chosen.name, {
             permanent: true,
             direction: "top",
             offset: [0, -8],
@@ -383,12 +388,11 @@ export function MapMode() {
 
   const count = game.guesses.length;
 
+  const already = chosen !== null && guessed.has(chosen.name);
+
   function submit() {
-    if (!pending) return;
-    game.guess(
-      encodeLatLng(pending),
-      distanceStatus(distanceKm(pending, event)) === "correct",
-    );
+    if (!chosen || already) return;
+    game.guess(encodeLatLng(chosen), chosen.name === event.site);
     setPending(null);
   }
 
@@ -397,7 +401,11 @@ export function MapMode() {
       <h2 class="prompt">Where did this happen?</h2>
       <p class="clue">{event.title}.</p>
 
-      <div ref={mapDiv} class="map" aria-label="Map. Tap to place a pin." />
+      <div
+        ref={mapDiv}
+        class="map"
+        aria-label="Map. Tap a dot to choose a place."
+      />
       <label class="map-option">
         <input
           type="checkbox"
@@ -420,15 +428,15 @@ export function MapMode() {
       ) : (
         <>
           <div class="map-actions">
-            <p class="hint">
-              Guess {count + 1} of {MAX_GUESSES}. Tap the map to place a pin, or
-              move the map with the arrow keys (Shift for fine moves) and press
-              Enter.
+            <p class="hint" aria-live="polite">
+              {already
+                ? "You've already guessed this place. Choose another dot."
+                : `Guess ${count + 1} of ${MAX_GUESSES}. Tap a dot on the map, or move the map with the arrow keys (Shift for fine moves) and press Enter.`}
             </p>
             <button
               type="button"
               class="primary"
-              disabled={!pending}
+              disabled={!chosen || already}
               onClick={submit}
             >
               Guess
@@ -440,18 +448,24 @@ export function MapMode() {
 
       {guesses.length > 0 && (
         <ol class="name-list" aria-label="Your guesses">
-          {[...guesses].reverse().map(({ p, km }, i) => {
+          {[...guesses].reverse().map(({ p, km, status }, i) => {
             const n = guesses.length - i;
-            const status = distanceStatus(km);
             return (
               <li key={n} class={`tile name-tile map-guess ${status}`}>
                 <span class="guess-no" aria-hidden="true">
                   {n}
                 </span>
                 <span class="sr-only">Guess {n}: </span>
-                {status === "correct"
-                  ? event.place
-                  : `${Math.round(km)} km ${arrow(p, event)}`}
+                {status === "correct" ? (
+                  event.place
+                ) : (
+                  <span class="guess-text">
+                    <span class="guess-place">{p.name}</span>{" "}
+                    <span class="guess-km">
+                      · {Math.round(km)} km {arrow(p, event)}
+                    </span>
+                  </span>
+                )}
                 <span class="sr-only">
                   , {status === "partial" ? "close" : status}
                 </span>

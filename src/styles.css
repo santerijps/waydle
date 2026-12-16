@@ -478,6 +478,15 @@ button.link:hover {
   flex: none;
 }
 
+/* A long place name wraps whole, before the distance gets squeezed. */
+.guess-text {
+  min-width: 0;
+}
+
+.guess-km {
+  white-space: nowrap;
+}
+
 /* Two classes, to beat Leaflet's own `.leaflet-marker-icon { display: block }`,
    which loads after this file and would knock the number off centre. */
 .leaflet-marker-icon.guess-pin {
