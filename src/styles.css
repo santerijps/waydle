@@ -509,6 +509,45 @@ button.link:hover {
   pointer-events: none;
 }
 
+/* Place names: plain text with a white halo, no box. */
+.leaflet-tooltip.place-label {
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font: 500 11px/14px var(--sans);
+  text-shadow:
+    0 0 2px #fff,
+    0 0 2px #fff,
+    0 0 3px #fff;
+}
+
+.leaflet-tooltip.place-label::before {
+  display: none;
+}
+
+.map-option {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: -16px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.map-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
 .map-actions {
   display: flex;
   align-items: center;
