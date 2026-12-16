@@ -7,6 +7,7 @@ import { EmojiMode } from "./modes/EmojiMode";
 import { MapMode } from "./modes/MapMode";
 import { QuoteMode } from "./modes/QuoteMode";
 import { StoryMode } from "./modes/StoryMode";
+import { ThemeToggle } from "./ThemeToggle";
 
 const MODES = [
   { id: "classic", label: "Classic", Component: ClassicMode },
@@ -52,6 +53,7 @@ export function App() {
           <time dateTime={now.toLocaleDateString("sv-SE")}>
             {dateFormat.format(now)}
           </time>
+          <ThemeToggle />
         </p>
       </header>
       <nav
