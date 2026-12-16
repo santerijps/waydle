@@ -1,6 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useRef } from "preact/hooks";
 import type { Cell, Column, Direction, Status } from "../lib/compare";
+import { hyphenate } from "../lib/hyphenate";
 
 export interface BoardRow {
   key: string;
@@ -63,7 +64,7 @@ export function Board(props: {
         {rows.map((r) => (
           <div key={r.key} class="grid-row" role="row">
             <span role="rowheader" class="tile name-col">
-              {r.name}
+              {hyphenate(r.name)}
             </span>
             {r.cells.map((cell, i) => (
               <span
