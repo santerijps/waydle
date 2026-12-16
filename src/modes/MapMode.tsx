@@ -6,6 +6,7 @@ import { PLACES } from "../data/places";
 import { ABOUT_EVENTS } from "../data/about/events";
 import { GiveUp } from "../game/GiveUp";
 import { ResultLine } from "../game/ResultLine";
+import { ARROW_KEYS, panStep } from "../lib/keyPan";
 import { useDailyGame } from "../game/useDailyGame";
 import {
   arrow,
@@ -28,6 +29,77 @@ const STATUS_COLOR = {
   partial: "#b45309",
   wrong: "#b91c1c",
 } as const;
+
+/**
+ * Arrow keys glide the map while held, Shift for fine aiming; + and − zoom
+ * around the centre. Returns a function that removes the handlers.
+ */
+function keyboardPan(m: L.Map): () => void {
+  const el = m.getContainer();
+  el.tabIndex = 0;
+  const held = new Set<string>();
+  let fine = false;
+  let frame = 0;
+  let since = 0;
+  let last = 0;
+  // Leaflet pans by whole pixels; carry the fraction so slow pans stay even.
+  let carry = { x: 0, y: 0 };
+
+  const tick = (now: number) => {
+    // Keep going while any key is held, even through a frame that moves 0px.
+    if (held.size === 0) {
+      frame = 0;
+      carry = { x: 0, y: 0 };
+      return;
+    }
+    const [dx, dy] = panStep(held, now - since, now - last, fine);
+    last = now;
+    const x = dx + carry.x;
+    const y = dy + carry.y;
+    const step = { x: Math.round(x), y: Math.round(y) };
+    carry = { x: x - step.x, y: y - step.y };
+    if (step.x || step.y) m.panBy([step.x, step.y], { animate: false });
+    frame = requestAnimationFrame(tick);
+  };
+
+  const onDown = (e: KeyboardEvent) => {
+    fine = e.shiftKey;
+    if (ARROW_KEYS.includes(e.key)) {
+      e.preventDefault();
+      el.classList.add("keyboard-nav");
+      if (held.size === 0) since = last = performance.now();
+      held.add(e.key);
+      if (!frame) frame = requestAnimationFrame(tick);
+    } else if (e.key === "+" || e.key === "=") {
+      e.preventDefault();
+      el.classList.add("keyboard-nav");
+      m.zoomIn();
+    } else if (e.key === "-" || e.key === "_") {
+      e.preventDefault();
+      el.classList.add("keyboard-nav");
+      m.zoomOut();
+    }
+  };
+  const onUp = (e: KeyboardEvent) => {
+    fine = e.shiftKey;
+    held.delete(e.key);
+  };
+  // Letting go of everything: stop, e.g. when focus leaves mid-press.
+  const release = () => held.clear();
+  const onPointer = () => el.classList.remove("keyboard-nav");
+
+  el.addEventListener("keydown", onDown);
+  el.addEventListener("keyup", onUp);
+  el.addEventListener("blur", release);
+  el.addEventListener("pointerdown", onPointer);
+  return () => {
+    cancelAnimationFrame(frame);
+    el.removeEventListener("keydown", onDown);
+    el.removeEventListener("keyup", onUp);
+    el.removeEventListener("blur", release);
+    el.removeEventListener("pointerdown", onPointer);
+  };
+}
 
 /** Click where the event happened. */
 export function MapMode() {
@@ -52,7 +124,8 @@ export function MapMode() {
   useEffect(() => {
     if (!mapDiv.current) return;
     // Start zoomed to fit every event in the game, which says nothing about today's.
-    const m = L.map(mapDiv.current).fitBounds(
+    // Leaflet's own keyboard control jumps 80px per key press; ours glides (see keyPan).
+    const m = L.map(mapDiv.current, { keyboard: false }).fitBounds(
       L.latLngBounds(EVENTS.map((e) => [e.lat, e.lng])),
       { padding: [16, 16] },
     );
@@ -76,7 +149,11 @@ export function MapMode() {
       }).addTo(m);
     layer.current = L.layerGroup().addTo(m);
     map.current = m;
-    return () => m.remove();
+    const stopKeys = keyboardPan(m);
+    return () => {
+      stopKeys();
+      m.remove();
+    };
   }, []);
 
   // Clicking places (or moves) the pending pin while the game is on.
@@ -96,7 +173,7 @@ export function MapMode() {
       );
     };
     const onClick = (e: L.LeafletMouseEvent) => pinAt(e.containerPoint);
-    // Keyboard: arrow keys pan the map (Leaflet), Enter pins the centre.
+    // Keyboard: arrow keys pan the map (keyboardPan), Enter pins the centre.
     const el = m.getContainer();
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Enter" && e.key !== " ") return;
@@ -145,7 +222,12 @@ export function MapMode() {
         fillColor: STATUS_COLOR.correct,
         fillOpacity: 1,
       })
-        .bindTooltip(event.place, { permanent: true, direction: "top" })
+        // Offset above the marker, or the tooltip's pointer bites into it.
+        .bindTooltip(event.place, {
+          permanent: true,
+          direction: "top",
+          offset: [0, -10],
+        })
         .addTo(g);
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       map.current?.flyTo([event.lat, event.lng], 7, {
@@ -188,7 +270,8 @@ export function MapMode() {
           <div class="map-actions">
             <p class="hint">
               Guess {count + 1} of {MAX_GUESSES}. Tap the map to place a pin, or
-              move it with the arrow keys and press Enter.
+              move the map with the arrow keys (Shift for fine moves) and press
+              Enter.
             </p>
             <button
               type="button"

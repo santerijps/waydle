@@ -478,7 +478,10 @@ button.link:hover {
   flex: none;
 }
 
-.guess-pin {
+/* Two classes, to beat Leaflet's own `.leaflet-marker-icon { display: block }`,
+   which loads after this file and would knock the number off centre. */
+.leaflet-marker-icon.guess-pin {
+  display: flex;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
 }
 
@@ -488,7 +491,9 @@ button.link:hover {
   font-family: var(--sans);
 }
 
-.map:focus-visible::after {
+/* Shown whenever the map is driven by keyboard, even if it was focused by a click. */
+.map:focus-visible::after,
+.map.keyboard-nav:focus::after {
   /* Crosshair: Enter pins the map's centre. */
   content: "";
   position: absolute;
