@@ -93,7 +93,7 @@ Notes:
 
 ## Tech stack
 
-- **Toolchain: Bun 1.4.5 for everything.** No Vite, Prettier, ESLint-for-formatting or Jest/Vitest.
+- **Toolchain: Bun 1.5.0 for everything.** No Vite, Prettier, ESLint-for-formatting or Jest/Vitest.
   - `bun install`: packages
   - `bun --hot` / `Bun.serve` with HTML imports: dev server
   - `bun build`: static production bundle

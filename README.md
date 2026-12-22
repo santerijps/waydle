@@ -10,7 +10,7 @@ A daily Bible guessing game with eight modes (see [PLAN.md](PLAN.md)):
 - **Book**: guess which book a verse is from
 - **King** and **Prophet**: guess the person from mixed clues (quotes, prophecies, emojis, facts); each wrong guess reveals one more
 
-Built with [Bun](https://bun.com) 1.4.5, Preact and Leaflet. Scripture text is the World English Bible (public domain). It uses "Yahweh" where many translations have "the LORD".
+Built with [Bun](https://bun.com) 1.5.0, Preact and Leaflet. Scripture text is the World English Bible (public domain). It uses "Yahweh" where many translations have "the LORD".
 Map tiles are Esri World Terrain Base (no place labels, so the map gives nothing away).
 Fonts (Cormorant Garamond, Inter; SIL OFL 1.1) are self-hosted in `src/fonts/`, Latin subset only.
 
