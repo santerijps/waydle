@@ -3,6 +3,7 @@ import { ABOUT_BOOKS } from "../src/data/about/books";
 import { ABOUT_CHARACTERS } from "../src/data/about/characters";
 import { ABOUT_EVENTS } from "../src/data/about/events";
 import { ABOUT_FIGURES } from "../src/data/about/figures";
+import { PASSAGES } from "../src/data/about/passages";
 import { ABOUT_QUOTES, quoteKey } from "../src/data/about/quotes";
 import { ABOUT_STORIES } from "../src/data/about/stories";
 import { BOOKS } from "../src/data/books";
@@ -42,6 +43,23 @@ describe("about notes", () => {
         .map((p) => p.figure)
         .filter((id) => !(id in ABOUT_CHARACTERS)),
     );
+  });
+
+  test("every king and prophet has passages, in Bible order", () => {
+    const ids = [...KING_PUZZLES, ...PROPHET_PUZZLES].map((p) => p.figure);
+    expect(Object.keys(PASSAGES).sort()).toEqual([...new Set(ids)].sort());
+    const books: readonly string[] = BOOKS;
+    // "Book 1; 2–3; 4:5–6; 7:8–9:10"
+    const ref = /^(.+?) (\d+(:\d+)?(–\d+(:\d+)?)?(; |$))+$/;
+    for (const [id, items] of Object.entries(PASSAGES)) {
+      expect({ id, some: items.length > 0 }).toEqual({ id, some: true });
+      const order = items.map((i) => books.indexOf(ref.exec(i)?.[1] ?? i));
+      expect({ id, known: !order.includes(-1) }).toEqual({ id, known: true });
+      expect({ id, order }).toEqual({
+        id,
+        order: [...new Set(order)].sort((a, b) => a - b),
+      });
+    }
   });
 
   test("every quote has one", () => {

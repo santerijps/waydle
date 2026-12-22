@@ -406,6 +406,13 @@ button:active:not(:disabled) {
   font: 600 22px var(--serif);
 }
 
+.result .passages {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
 .result .about {
   margin-top: 12px;
   font: 500 18px/1.5 var(--serif);

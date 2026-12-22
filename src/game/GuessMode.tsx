@@ -34,6 +34,8 @@ export function GuessMode<P, O extends Named>(props: {
   reveal?: (puzzle: P) => string;
   /** A short note about the answer, shown once the game is over. */
   about: (puzzle: P) => string;
+  /** Where the Bible tells about the answer, shown under the name at the end. */
+  passages?: (puzzle: P) => readonly string[];
   columns?: readonly Column[];
   feedback?: (guess: O, answer: O) => Cell[];
 }) {
@@ -74,7 +76,11 @@ export function GuessMode<P, O extends Named>(props: {
         <ResultLine about={props.about(puzzle)}>
           <strong>{answer.name}</strong>
           {props.reveal && <> · {props.reveal(puzzle)}</>}
-          <br />
+          {props.passages ? (
+            <Passages items={props.passages(puzzle)} />
+          ) : (
+            <br />
+          )}
           {game.won
             ? `Solved in ${count} ${plural}.`
             : `You gave up after ${count} ${plural}.`}
@@ -94,5 +100,17 @@ export function GuessMode<P, O extends Named>(props: {
 
       <Board columns={columns} rows={[...rows].reverse()} />
     </section>
+  );
+}
+
+/** One small line of references. Each stays whole when the line wraps. */
+function Passages({ items }: { items: readonly string[] }) {
+  return (
+    <span class="passages">
+      {items
+        .flatMap((item) => item.split("; "))
+        .map((ref) => ref.replaceAll(" ", "\u00a0"))
+        .join("; ")}
+    </span>
   );
 }

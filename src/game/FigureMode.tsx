@@ -1,4 +1,5 @@
 import { aboutFigure } from "../data/about/figures";
+import { PASSAGES } from "../data/about/passages";
 import {
   SCRIPTURE_KINDS,
   type Figure,
@@ -26,6 +27,7 @@ export function FigureMode(props: {
       options={props.figures}
       answerOf={(p) => p.figure}
       about={(p) => aboutFigure(p.figure)}
+      passages={(p) => PASSAGES[p.figure] ?? []}
       placeholder={props.placeholder}
       browse
       clue={(p, wrong, done) => (

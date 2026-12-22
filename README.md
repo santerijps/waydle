@@ -51,10 +51,11 @@ bun run verify      # fmt --check, check and test together
 
 1. Append new items to the **end** of the data list in `src/data/`. Never insert, reorder or delete.
 2. For quotes, verses, and King and Prophet clues in scripture's words, add the WEB text of the verse to `test/fixtures/web.json`.
-3. Add a release to `src/data/schedule.ts`, dated today or later, with the new total.
-4. Run `bun test`.
+3. For a king or prophet, list the main passages about them in `src/data/about/passages.ts`.
+4. Add a release to `src/data/schedule.ts`, dated today or later, with the new total.
+5. Run `bun test`.
 
 New items join at the start of the mode's next cycle, so adding content never
 changes today's puzzle or any earlier one. The tests reject duplicate or
 indistinguishable characters, quotes that aren't exact WEB excerpts, and items
-that haven't been released (step 3).
+that haven't been released (step 4).
