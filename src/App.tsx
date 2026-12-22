@@ -4,7 +4,9 @@ import { Logo } from "./Logo";
 import { BookMode } from "./modes/BookMode";
 import { ClassicMode } from "./modes/ClassicMode";
 import { EmojiMode } from "./modes/EmojiMode";
+import { KingMode } from "./modes/KingMode";
 import { MapMode } from "./modes/MapMode";
+import { ProphetMode } from "./modes/ProphetMode";
 import { QuoteMode } from "./modes/QuoteMode";
 import { StoryMode } from "./modes/StoryMode";
 import { ThemeToggle } from "./ThemeToggle";
@@ -16,6 +18,8 @@ const MODES = [
   { id: "map", label: "Map", Component: MapMode },
   { id: "story", label: "Story", Component: StoryMode },
   { id: "book", label: "Book", Component: BookMode },
+  { id: "king", label: "King", Component: KingMode },
+  { id: "prophet", label: "Prophet", Component: ProphetMode },
 ] as const;
 
 function modeFromHash() {
@@ -31,6 +35,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 export function App() {
   const [mode, setMode] = useState(modeFromHash);
   const now = new Date();
+  const index = MODES.indexOf(mode);
 
   useEffect(() => {
     const onHash = () => setMode(modeFromHash());
@@ -59,7 +64,12 @@ export function App() {
       <nav
         class="tabs"
         aria-label="Game modes"
-        style={{ "--i": MODES.indexOf(mode), "--n": MODES.length }}
+        style={{
+          "--i": index,
+          "--n": MODES.length,
+          "--col-narrow": index % 4,
+          "--row-narrow": Math.floor(index / 4),
+        }}
       >
         {MODES.map((m) => (
           <a

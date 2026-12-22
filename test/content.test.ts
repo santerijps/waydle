@@ -3,6 +3,9 @@ import { BOOKS } from "../src/data/books";
 import { CHARACTERS } from "../src/data/characters";
 import { EMOJI_PUZZLES } from "../src/data/emojis";
 import { EVENTS } from "../src/data/events";
+import { SCRIPTURE_KINDS } from "../src/data/figures";
+import { KING_PUZZLES, KINGS } from "../src/data/kings";
+import { PROPHET_PUZZLES, PROPHETS } from "../src/data/prophets";
 import { QUOTES } from "../src/data/quotes";
 import { PLACES, placeByName } from "../src/data/places";
 import { STORIES } from "../src/data/stories";
@@ -48,6 +51,61 @@ describe("World English Bible text", () => {
 
   test("every Book-mode verse is an excerpt of its verse", () => {
     for (const v of VERSES) expectWebExcerpt(v.book, v.ref, v.text);
+  });
+});
+
+describe.each([
+  ["king", KING_PUZZLES, KINGS],
+  ["prophet", PROPHET_PUZZLES, PROPHETS],
+] as const)("%s puzzles", (_, puzzles, figures) => {
+  const clues = puzzles.flatMap((p) => p.clues);
+
+  test("figures have unique ids, and a note where names are shared", () => {
+    expect(unique(figures.map((f) => f.id))).toBe(true);
+    expect(unique(figures.map((f) => `${f.name}|${f.note}`))).toBe(true);
+  });
+
+  test("a figure who is also a character has the same name", () => {
+    for (const f of figures) {
+      const c = CHARACTERS.find((c) => c.id === f.id);
+      if (c) expect(normalize(c.name)).toStartWith(normalize(f.name));
+    }
+  });
+
+  test("one per known figure", () => {
+    const ids = figures.map((f) => f.id);
+    for (const p of puzzles) expect(ids).toContain(p.figure);
+    expect(unique(puzzles.map((p) => p.figure))).toBe(true);
+  });
+
+  test("five clues of at least three kinds, none repeated", () => {
+    for (const p of puzzles) {
+      expect(p.clues).toHaveLength(5);
+      const kinds = new Set(p.clues.map((c) => c.kind)).size;
+      expect({ id: p.figure, ok: kinds >= 3 }).toEqual({
+        id: p.figure,
+        ok: true,
+      });
+    }
+    expect(unique(clues.map((c) => c.text))).toBe(true);
+  });
+
+  test("no clue names its answer", () => {
+    for (const p of puzzles) {
+      const { name, aliases = [] } = figures.find((f) => f.id === p.figure)!;
+      for (const c of p.clues)
+        for (const n of [name, ...aliases])
+          expect(` ${normalize(c.text)} `).not.toContain(` ${normalize(n)} `);
+    }
+  });
+
+  test("scripture clues are excerpts of their verse", () => {
+    for (const c of clues) {
+      expect(BOOKS.some((b) => c.ref.startsWith(b))).toBe(true);
+      if (!SCRIPTURE_KINDS.has(c.kind)) continue;
+      const [, book, ref] = c.ref.match(/^(.+) (\d+:\d+)$/)!;
+      for (const part of c.text.split("…")) expectWebExcerpt(book!, ref!, part);
+    }
   });
 });
 
@@ -137,6 +195,8 @@ describe("schedule", () => {
     map: EVENTS,
     story: STORIES,
     book: VERSES,
+    king: KING_PUZZLES,
+    prophet: PROPHET_PUZZLES,
   };
 
   for (const [mode, releases] of Object.entries(SCHEDULE)) {

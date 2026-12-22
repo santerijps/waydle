@@ -48,6 +48,10 @@ Clues reveal a Bible story one at a time, from vague to specific. The player gue
 
 Show a verse, theme or summary. The player guesses which book of the Bible it comes from. Feedback can show the testament, the section (Law, History, Wisdom, Prophets, Gospels, Epistles…) and ↑/↓ by canonical order.
 
+### 7. King and 8. Prophet
+
+Two modes of the same kind, each about a smaller group of people. Five clues go from vague to specific, one more after each wrong guess: emojis, quotes, prophecies, reigns and things the person did. When the game ends, every clue shows its reference. There are no attribute tiles, because they would give away the answer in so small a group. The guess box lists every name when opened, and shows each king's country because some names are shared.
+
 ### Possible extra modes (later)
 
 - **Parable**: guess the parable from a symbol or a one-line clue.

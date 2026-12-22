@@ -1,6 +1,6 @@
 # Waydle
 
-A daily Bible guessing game with six modes (see [PLAN.md](PLAN.md)):
+A daily Bible guessing game with eight modes (see [PLAN.md](PLAN.md)):
 
 - **Classic**: guess the character from attribute feedback
 - **Quote**: who said it? Wrong guesses reveal the book, then the reference
@@ -8,6 +8,7 @@ A daily Bible guessing game with six modes (see [PLAN.md](PLAN.md)):
 - **Map**: click where the event happened (5 guesses, within 25 km counts)
 - **Story**: guess the story; each wrong guess reveals a clearer clue
 - **Book**: guess which book a verse is from
+- **King** and **Prophet**: guess the person from mixed clues (quotes, prophecies, emojis, facts); each wrong guess reveals one more
 
 Built with [Bun](https://bun.com) 1.4.5, Preact and Leaflet. Scripture text is the World English Bible (public domain). It uses "Yahweh" where many translations have "the LORD".
 Map tiles are Esri World Terrain Base (no place labels, so the map gives nothing away).
@@ -27,7 +28,7 @@ bun run verify      # fmt --check, check and test together
 
 ## Layout
 
-- `src/data/`: characters, quotes, emojis, stories, verses, map events, books of the Bible
+- `src/data/`: characters, kings, prophets, quotes, emojis, stories, verses, map events, books of the Bible
 - `src/lib/`: game logic (comparison, daily puzzle, search, stats, sharing, geo). No UI code, all tested.
 - `src/game/`: shared UI: `GuessMode` (every mode but Map), `GuessInput`, `ResultLine`, `useDailyGame`
 - `src/modes/`: one small component per game mode
@@ -43,11 +44,13 @@ bun run verify      # fmt --check, check and test together
 | Map     | 50 events      | 50 days       |
 | Story   | 54 stories     | 54 days       |
 | Book    | 56 verses      | 56 days       |
+| King    | 22 kings       | 22 days       |
+| Prophet | 24 prophets    | 24 days       |
 
 ## Adding content
 
 1. Append new items to the **end** of the data list in `src/data/`. Never insert, reorder or delete.
-2. For quotes and verses, add the WEB text of the verse to `test/fixtures/web.json`.
+2. For quotes, verses, and King and Prophet clues in scripture's words, add the WEB text of the verse to `test/fixtures/web.json`.
 3. Add a release to `src/data/schedule.ts`, dated today or later, with the new total.
 4. Run `bun test`.
 

@@ -2,11 +2,14 @@ import { describe, expect, test } from "bun:test";
 import { ABOUT_BOOKS } from "../src/data/about/books";
 import { ABOUT_CHARACTERS } from "../src/data/about/characters";
 import { ABOUT_EVENTS } from "../src/data/about/events";
+import { ABOUT_FIGURES } from "../src/data/about/figures";
 import { ABOUT_QUOTES, quoteKey } from "../src/data/about/quotes";
 import { ABOUT_STORIES } from "../src/data/about/stories";
 import { BOOKS } from "../src/data/books";
 import { CHARACTERS } from "../src/data/characters";
 import { EVENTS } from "../src/data/events";
+import { KING_PUZZLES } from "../src/data/kings";
+import { PROPHET_PUZZLES } from "../src/data/prophets";
 import { QUOTES } from "../src/data/quotes";
 import { STORIES } from "../src/data/stories";
 
@@ -29,6 +32,15 @@ describe("about notes", () => {
     expectCovers(
       ABOUT_CHARACTERS,
       CHARACTERS.map((c) => c.id),
+    );
+  });
+
+  test("every king and prophet who isn't a character has one", () => {
+    expectCovers(
+      ABOUT_FIGURES,
+      [...KING_PUZZLES, ...PROPHET_PUZZLES]
+        .map((p) => p.figure)
+        .filter((id) => !(id in ABOUT_CHARACTERS)),
     );
   });
 

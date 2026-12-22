@@ -125,10 +125,16 @@ button.theme-toggle:hover {
   color: var(--ink);
 }
 
+/* Four to a row on phones, all in one row from 600px. The underline slides to
+   the current tab's column (--col) and row (--row), out of --cols and --rows. */
 .tabs {
+  --cols: 4;
+  --rows: 2;
+  --col: var(--col-narrow);
+  --row: var(--row-narrow);
   position: relative;
   display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   margin: 20px 0 28px;
   border-bottom: 1px solid var(--line);
 }
@@ -156,12 +162,14 @@ button.theme-toggle:hover {
 .tabs::after {
   content: "";
   position: absolute;
-  bottom: -1px;
-  left: calc(100% / var(--n) * var(--i));
-  width: calc(100% / var(--n));
+  bottom: calc(100% / var(--rows) * (var(--rows) - 1 - var(--row)) - 1px);
+  left: calc(100% / var(--cols) * var(--col));
+  width: calc(100% / var(--cols));
   height: 2px;
   background: var(--ink);
-  transition: left 0.45s var(--ease);
+  transition:
+    left 0.45s var(--ease),
+    bottom 0.45s var(--ease);
 }
 
 .mode {
@@ -210,6 +218,55 @@ button.theme-toggle:hover {
 
 .clues li {
   animation: fade-up 0.5s var(--ease) both;
+}
+
+/* King and Prophet: labelled clues of mixed kinds, ruled like a ledger. */
+
+.clue-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The label sits beside the clue, or above it where that would be cramped. */
+.clue-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  animation: fade-up 0.5s var(--ease) both;
+}
+
+.clue-kind {
+  flex: 0 0 80px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.clue-body {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.clue-text {
+  margin: 0;
+  font: 500 22px/1.35 var(--serif);
+}
+
+.clue-text.scripture {
+  font-style: italic;
+}
+
+.clue-list .emojis {
+  font-size: 2rem;
+  line-height: 1.3;
+}
+
+.clue-list .hint {
+  margin-top: 2px;
 }
 
 .guess-box label {
@@ -274,8 +331,21 @@ button.theme-toggle:hover {
 }
 
 .suggestions li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   padding: 11px 14px;
   cursor: pointer;
+}
+
+.suggestions .note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.suggestions li[aria-selected="true"] .note {
+  color: inherit;
 }
 
 .suggestions li[aria-selected="true"] {
@@ -319,6 +389,12 @@ button:active:not(:disabled) {
   padding: 16px 0;
   border-block: 1px solid var(--line);
   animation: fade-up 0.5s var(--ease) both;
+}
+
+/* The clue list already ends in a rule. */
+.clue:has(.clue-list) + .result {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .result p {
@@ -498,6 +574,18 @@ button.link:hover {
   align-items: flex-start;
   padding: 0 16px;
   font: 600 20px/1.2 var(--serif);
+}
+
+/* A name with a note at the far end, e.g. a king's country. */
+.name-list .name-tile:has(> .note) {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.name-tile .note {
+  font: 500 13px var(--sans);
 }
 
 /* Map */
@@ -710,6 +798,15 @@ button.link:hover {
 }
 
 /* Wider screens */
+
+@media (min-width: 600px) {
+  .tabs {
+    --cols: var(--n);
+    --rows: 1;
+    --col: var(--i);
+    --row: 0;
+  }
+}
 
 @media (min-width: 720px) {
   main {

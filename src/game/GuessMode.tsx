@@ -26,6 +26,8 @@ export function GuessMode<P, O extends Named>(props: {
   options: readonly O[];
   answerOf: (puzzle: P) => string;
   placeholder: string;
+  /** List every option when the empty guess box is opened. For short lists. */
+  browse?: boolean;
   /** The clue, given how many wrong guesses so far and whether the game is over. */
   clue?: (puzzle: P, wrong: number, done: boolean) => ComponentChildren;
   /** Shown once the game is over, e.g. a scripture reference. */
@@ -53,6 +55,7 @@ export function GuessMode<P, O extends Named>(props: {
     .map((o) => ({
       key: o.id,
       name: o.name,
+      note: o.note,
       status: (o.id === answer.id ? "correct" : "wrong") as Status,
       cells: feedback ? feedback(o, answer) : [],
     }));
@@ -82,6 +85,7 @@ export function GuessMode<P, O extends Named>(props: {
             options={options}
             exclude={guessed}
             placeholder={props.placeholder}
+            browse={props.browse}
             onPick={(o) => game.guess(o.id, o.id === answer.id)}
           />
           {game.canGiveUp && <GiveUp onGiveUp={game.giveUp} />}

@@ -16,4 +16,6 @@ export const SCHEDULE = {
   map: [{ from: LAUNCH_DATE, count: 50 }],
   story: [{ from: LAUNCH_DATE, count: 54 }],
   book: [{ from: LAUNCH_DATE, count: 56 }],
+  king: [{ from: LAUNCH_DATE, count: 22 }],
+  prophet: [{ from: LAUNCH_DATE, count: 24 }],
 } satisfies Record<string, Release[]>;

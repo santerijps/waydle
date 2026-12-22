@@ -4,6 +4,8 @@ export interface Named {
   name: string;
   /** Other names a player might type. */
   aliases?: readonly string[];
+  /** Shown beside the name, to tell apart options that share one. */
+  note?: string;
 }
 
 export function normalize(text: string): string {

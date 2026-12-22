@@ -6,6 +6,8 @@ import { hyphenate } from "../lib/hyphenate";
 export interface BoardRow {
   key: string;
   name: string;
+  /** Shown at the far end of a name tile, e.g. a king's country. */
+  note?: string;
   status: Status;
   cells: Cell[];
 }
@@ -42,6 +44,12 @@ export function Board(props: {
         {rows.map((r) => (
           <li key={r.key} class={`tile name-tile ${r.status}`}>
             {r.name}
+            {r.note && (
+              <span class="note">
+                <span class="sr-only">, </span>
+                {r.note}
+              </span>
+            )}
             <span class="sr-only">, {SAY[r.status]}</span>
           </li>
         ))}
