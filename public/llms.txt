@@ -1,0 +1,19 @@
+# Waydle
+
+> A free daily Bible guessing game with eight modes: guess the character, quote, emoji, place, story, book, king or prophet. New puzzles every day.
+
+A daily Bible guessing game with eight modes. Every mode has a new puzzle at midnight, the same for every player.
+
+- Classic: guess the Bible character from what your guesses have in common.
+- Quote: guess who said it.
+- Emoji: guess the character from emojis.
+- Map: click where the event happened.
+- Story: guess the story from clues that get clearer.
+- Book: guess which book of the Bible a verse is from.
+- King and Prophet: guess the person from mixed clues.
+- Free, with no account. Scripture is from the World English Bible.
+
+## Links
+
+- [Open Waydle](https://santerijps.github.io/waydle/)
+- [Source code and documentation](https://github.com/santerijps/waydle)

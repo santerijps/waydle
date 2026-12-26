@@ -3,8 +3,46 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Waydle</title>
-    <meta name="description" content="A daily Bible guessing game." />
+    <title>Waydle: a daily Bible guessing game</title>
+    <meta
+      name="description"
+      content="A free daily Bible guessing game with eight modes: guess the character, quote, emoji, place, story, book, king or prophet. New puzzles every day."
+    />
+    <link rel="canonical" href="https://santerijps.github.io/waydle/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Waydle" />
+    <meta property="og:title" content="Waydle: a daily Bible guessing game" />
+    <meta
+      property="og:description"
+      content="A free daily Bible guessing game with eight modes: guess the character, quote, emoji, place, story, book, king or prophet. New puzzles every day."
+    />
+    <meta property="og:url" content="https://santerijps.github.io/waydle/" />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["VideoGame", "WebApplication"],
+        "name": "Waydle",
+        "url": "https://santerijps.github.io/waydle/",
+        "description": "A free daily Bible guessing game with eight modes: guess the character, quote, emoji, place, story, book, king or prophet. New puzzles every day.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "santerijps",
+          "url": "https://github.com/santerijps"
+        },
+        "sameAs": "https://github.com/santerijps/waydle"
+      }
+    </script>
     <meta name="theme-color" content="#ffffff" />
     <!-- The theme before the first paint, so a dark page never flashes white.
          Keep in step with lib/theme.ts. -->
@@ -27,5 +65,36 @@
   <body>
     <div id="app"></div>
     <script type="module" src="./main.tsx"></script>
+    <!-- Also what search engines and AI assistants that don't run JavaScript read. -->
+    <noscript
+      ><div style="padding: 24px; max-width: 40rem; margin: 0 auto">
+        <h1>Waydle</h1>
+        <p>
+          A daily Bible guessing game with eight modes. Every mode has a new
+          puzzle at midnight, the same for every player.
+        </p>
+        <ul>
+          <li>
+            Classic: guess the Bible character from what your guesses have in
+            common.
+          </li>
+          <li>Quote: guess who said it.</li>
+          <li>Emoji: guess the character from emojis.</li>
+          <li>Map: click where the event happened.</li>
+          <li>Story: guess the story from clues that get clearer.</li>
+          <li>Book: guess which book of the Bible a verse is from.</li>
+          <li>King and Prophet: guess the person from mixed clues.</li>
+          <li>
+            Free, with no account. Scripture is from the World English Bible.
+          </li>
+        </ul>
+        <p>
+          Waydle needs JavaScript to run.
+          <a href="https://github.com/santerijps/waydle"
+            >Source code on GitHub</a
+          >.
+        </p>
+      </div></noscript
+    >
   </body>
 </html>

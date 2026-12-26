@@ -22,6 +22,9 @@ const MODES = [
   { id: "prophet", label: "Prophet", Component: ProphetMode },
 ] as const;
 
+/** The title in index.html, which search engines show. */
+const HOME_TITLE = document.title;
+
 function modeFromHash() {
   const id = location.hash.slice(1);
   return MODES.find((m) => m.id === id) ?? MODES[0];
@@ -44,7 +47,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    document.title = `${mode.label} · ${APP_NAME}`;
+    document.title = location.hash ? `${mode.label} · ${APP_NAME}` : HOME_TITLE;
   }, [mode]);
 
   return (
